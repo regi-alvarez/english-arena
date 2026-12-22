@@ -1,3 +1,4 @@
+import { usernameRules, validateUsername } from "./username";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   AtSign,
@@ -97,7 +98,8 @@ export function ProfileForm({
   preferences?: Topic[];
   first?: boolean;
 }) {
-  const [avatar, choose] = useState(profile?.avatar ?? 0),
+  const [problem, nameError] = useState(""),
+    [avatar, choose] = useState(profile?.avatar ?? 0),
     [busy, set] = useState(false),
     [error, say] = useState(""),
     [interests, pick] = useState(preferences ?? []);
@@ -105,11 +107,12 @@ export function ProfileForm({
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fields = new FormData(e.currentTarget);
-    const username = String(fields.get("username")).trim().toLowerCase();
-    if (!/^[a-z0-9_]{3,24}$/.test(username)) {
-      say("Usá de 3 a 24 letras sin tildes, números o guiones bajos.");
+    const username = validateUsername(String(fields.get("username") ?? ""));
+    if (!username) {
+      nameError(usernameRules);
       return;
     }
+    nameError("");
     const display_name = first
       ? profile && profile.username === username
         ? profile.display_name
@@ -144,6 +147,17 @@ export function ProfileForm({
       )
         .select()
         .single();
+      if (error?.code === "23505") {
+        nameError("Ese nombre de jugador ya está ocupado. Probá con otro.");
+        return;
+      }
+      if (
+        error?.code === "23514" &&
+        error.message.includes("profiles_username_check")
+      ) {
+        nameError(usernameRules);
+        return;
+      }
       if (error) throw error;
       await done(data as Profile, interests);
     } catch (e) {
@@ -171,11 +185,17 @@ export function ProfileForm({
         name="username"
         icon={<AtSign />}
         required
-        placeholder="player_one"
-        maxLength={24}
+        placeholder="Ñandú-01"
+        problem={problem}
+        onChange={() => {
+          nameError("");
+          say("");
+        }}
+        spellCheck={false}
         autoCapitalize="none"
         defaultValue={profile?.username}
       />
+      {!problem && <small>{usernameRules}</small>}
       {!first && profile && (
         <>
           <Field

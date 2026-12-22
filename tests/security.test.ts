@@ -104,13 +104,39 @@ test("PostgreSQL: aislamiento de usuarios, roles, comunidad y recompensas", asyn
   await as(b);
   await assert.rejects(
     run(
-      "insert into public.profiles(username,display_name) values('alpha','B')",
+      "insert into public.profiles(username,display_name) values('ALpHa','B')",
     ),
     /unique/,
   );
   await run(
-    "insert into public.profiles(username,display_name) values('bravo','B')",
+    "insert into public.profiles(username,display_name) values('Ñandú-Ü_8','B')",
   );
+  await assert.rejects(
+    run("update public.profiles set username='AlPhA'"),
+    /unique/,
+  );
+  for (const invalid of ["ab", "a".repeat(25), "a b", "abc.", "猫猫猫"]) {
+    await assert.rejects(
+      run(`update public.profiles set username='${invalid}'`),
+      /profiles_username_check/,
+    );
+  }
+  assert.equal(
+    (await row("select username from public.profiles")).username,
+    "Ñandú-Ü_8",
+  );
+  await as(a);
+  await assert.rejects(
+    run("update public.profiles set username='ñANDÚ-ü_8'"),
+    /unique/,
+  );
+  await as(b);
+  await run("update public.profiles set username='ÁÉÍÓÚÑÜ_0123456789-abcDE'");
+  assert.equal(
+    (await call("standings()")).rows.find((r: { me: boolean }) => r.me).name,
+    "ÁÉÍÓÚÑÜ_0123456789-abcDE",
+  );
+  await run("update public.profiles set username='bravo'");
   assert.equal(await row("select * from public.learning"), undefined);
   assert.equal(
     await row(

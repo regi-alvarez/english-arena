@@ -21,6 +21,7 @@ En un proyecto vacío, abrí **SQL Editor → New query**. Ejecutá cada archivo
 5. [Academia, actividad y clasificación](../supabase/migrations/202609010005_evolution.sql)
 6. [Perfil e historial](../supabase/migrations/202609010006_profile.sql)
 7. [Royal Pets](../supabase/migrations/202609010007_royal_pets.sql)
+8. [Nombres de jugador](../supabase/migrations/202609010008_usernames.sql)
 
 En una base ya utilizada revisá colisiones de nombres y hacé una copia de seguridad antes de aplicar cambios. Las migraciones asumen el esquema auth administrado por Supabase. El contexto de prueba de tests/security.test.ts es exclusivo de PostgreSQL local.
 
@@ -131,3 +132,7 @@ select has_function_privilege('authenticated','public.my_activity()','execute') 
 Si ya aplicaste 006, ejecutá únicamente 007 en SQL Editor antes de publicar el cliente. Conserva los índices 0–4, admite el 5 y añade el avatar a los miembros y autores sin cambiar permisos. Los perfiles actuales pasan a mostrar la mascota del mismo índice. El orden fijo es perro con anteojos, mono, pato, gato con anteojos, gato gamer y perro piloto. Los WebP se sirven desde public/avatars/royal-pets.
 
 Probá guardar el perro piloto desde Configuración de cuenta, recargá y verificá el perfil, los rankings, los grupos y Community Lab desde otra cuenta autorizada.
+
+## Nombres de jugador
+
+Después de 007, aplicá 008 antes de desplegar el cliente. El registro por correo continúa con la elección del nombre durante la bienvenida. El mismo formulario permite editarlo. La validación cuenta de 3 a 24 caracteres después de normalizar a NFC. El índice único compara sin distinguir mayúsculas y conserva los acentos. Por ejemplo, ÁNGEL y Ángel coinciden, Angel es distinto. La migración no actualiza filas ni modifica las políticas de acceso.

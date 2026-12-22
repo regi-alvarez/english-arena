@@ -2,6 +2,7 @@
 
 ## English Arena v0.4.0 — Academy & Community Evolution
 
+- Nombres de jugador de 3 a 24 caracteres con mayúsculas, tildes, ñ, ü, números y ambos guiones. La migración 008 evita duplicados equivalentes en Unicode.
 - Royal Pets reemplaza los avatares por seis mascotas gratuitas en la bienvenida, el perfil, los rankings, los grupos y Community Lab.
 - Academia jerárquica con cinco niveles, diez módulos, 31 unidades nuevas, cinco integradores y reanudación de prácticas. Se preservan las rutas anteriores.
 - Reemplazo del ejercicio aritmético aleatorio por una ronda de inglés común por fecha UTC. Se corrigieron el campo comprimido, el tratamiento de envíos vencidos y la repetición después del intento oficial.
