@@ -6,3 +6,10 @@
 - Mantené la lógica educativa fuera de la interfaz. Probá nuevas reglas en tests y revisá la navegación con teclado y a 375 px.
 - Diferenciá los datos simulados, el dominio didáctico, la experiencia y los récords. Evitá credenciales en el cliente y servicios pagos.
 - Actualizá docs y CHANGELOG.md cuando cambie el comportamiento.
+
+## Desde v0.2.0
+
+- Preservá las claves english-arena:v1 y english-arena:v2. Probá migraciones con historial, XP, acreditaciones y récords existentes.
+- Mantené Academia abierta y las tres rutas de inicio. Al cambiar el banco, probá ambas ramas adaptativas y la cobertura de habilidades.
+- Separá precisión de dominio. No otorgues XP por exámenes ni diagnósticos. No confíes en puntajes locales para competencias reales.
+- Usá el contrato Repository para persistencia. Consultá docs/SUPABASE.md antes de incorporar sincronización.

@@ -1,4 +1,6 @@
 export type Attempt = {
+  source?: "diagnostic" | "exam" | "practice" | "arena";
+  why?: string;
   id: number;
   skill: string;
   day: string;
@@ -7,6 +9,9 @@ export type Attempt = {
   answer: string;
 };
 export type Progress = {
+  start?: number;
+  selected?: number;
+  report?: Attempt[];
   history: Attempt[];
   done: number[];
   records: Record<string, number>;
@@ -26,7 +31,10 @@ export function stats(p: Progress) {
   let streak = 0;
   const offset = days.has(dateKey()) ? 0 : 1;
   while (days.has(dateKey(-offset - streak))) streak++;
-  const today = p.history.filter((a) => a.day === dateKey());
+  const eligible = p.history.filter(
+    (a) => a.source !== "diagnostic" && a.source !== "exam",
+  );
+  const today = eligible.filter((a) => a.day === dateKey());
   const missions: [string, number, number, number][] = [
     ["Resolvé 5 ejercicios", today.length, 5, 20],
     ["Acertá 3 respuestas", today.filter((a) => a.ok).length, 3, 15],
@@ -38,12 +46,19 @@ export function stats(p: Progress) {
     ],
   ];
   const groups = new Map<string, Attempt[]>();
-  for (const a of p.history) {
+  for (const a of eligible) {
     if (!groups.has(a.day)) groups.set(a.day, []);
     groups.get(a.day)!.push(a);
   }
   const correct = p.history.filter((a) => a.ok).length;
-  let xp = correct * 10;
+  const rewarded = new Set<string>();
+  let xp = 0;
+  for (const a of eligible) {
+    if (!a.ok) continue;
+    const key = rewardKey(a);
+    if (!a.source || !rewarded.has(key)) xp += 10;
+    rewarded.add(key);
+  }
   for (const g of groups.values())
     xp +=
       (g.length >= 5 ? 20 : 0) +
@@ -63,6 +78,7 @@ export function finish(
       ...p,
       records: { ...p.records, [mode]: Math.max(score, p.records[mode] || 0) },
     };
+  if (p.selected === id) p = { ...p, selected: undefined };
   return score >= Math.ceil(total * 0.7) && !p.done.includes(id)
     ? { ...p, done: [...p.done, id] }
     : p;
@@ -71,7 +87,7 @@ export function finish(
 export function reviewFor(p: Progress) {
   const seen = new Set<string>();
   for (const a of p.history.slice().reverse()) {
-    const key = a.id + "|" + a.prompt;
+    const key = JSON.stringify([a.id, a.prompt, a.answer]);
     if (!seen.has(key) && !a.ok) return { id: a.id, label: "Repasar errores" };
     seen.add(key);
   }
@@ -82,4 +98,12 @@ export function reviewFor(p: Progress) {
     if (days && attempts.at(-1)!.day <= dateKey(-interval))
       return { id, label: "Repaso espaciado" };
   }
+}
+
+function rewardKey(a: Attempt) {
+  return JSON.stringify([a.id, a.prompt, a.answer]);
+}
+export function sessionXP(p: Progress, from: number) {
+  const before = { ...p, history: p.history.slice(0, from) };
+  return stats(p).xp - stats(before).xp;
 }

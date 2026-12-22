@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/academia", "destination": "/index.html" },
+    { "source": "/academia/:unit([1-9])", "destination": "/index.html" },
+    { "source": "/developers", "destination": "/index.html" },
+    { "source": "/developers/:unit([1-7])", "destination": "/index.html" },
+    { "source": "/arena", "destination": "/index.html" },
+    { "source": "/progreso", "destination": "/index.html" }
+  ]
+}

@@ -1,14 +1,31 @@
-import { initial, type Progress } from "./progress";
-export interface Repository {
-  load(): Progress;
-  save(p: Progress): void;
+import { initial, type Progress } from "./progress.ts";
+export interface Repository<T> {
+  load(): T;
+  save(value: T): void;
 }
-const key = "english-arena:v1";
-export const local: Repository = {
-  load() {
-    return JSON.parse(localStorage.getItem(key) ?? "null") ?? initial;
-  },
-  save(p) {
-    localStorage.setItem(key, JSON.stringify(p));
-  },
+export function progressStore(
+  storage: Pick<Storage, "getItem" | "setItem">,
+): Repository<Progress> {
+  const key = "english-arena:v2";
+  return {
+    load() {
+      const raw = storage.getItem(key) ?? storage.getItem("english-arena:v1");
+      if (!raw) return initial;
+      const old: Progress = JSON.parse(raw);
+      if (
+        !Array.isArray(old.history) ||
+        !Array.isArray(old.done) ||
+        !old.records
+      )
+        throw Error("Datos inválidos");
+      return { ...old, start: old.start ?? 0 };
+    },
+    save(p) {
+      storage.setItem(key, JSON.stringify(p));
+    },
+  };
+}
+export const local: Repository<Progress> = {
+  load: () => progressStore(localStorage).load(),
+  save: (p) => progressStore(localStorage).save(p),
 };

@@ -465,3 +465,29 @@ footer {
     transition: none !important;
   }
 }
+.stack,
+.panel,
+.skill span {
+  min-width: 0;
+}
+select.option {
+  color-scheme: dark;
+}
+button:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid #48d8ff;
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .cards > button.panel {
+    gap: 8px;
+  }
+  .skill {
+    font-size: 12px;
+  }
+  .narrow h2 {
+    font-size: 20px;
+  }
+}

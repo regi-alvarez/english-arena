@@ -56,7 +56,8 @@ export function Ranking() {
     </article>
   );
 }
-const skills = ["Vocabulario", "Gramática", "Lectura", "Escritura", "Escucha"];
+import { skills } from "./bank";
+import { recommended, evidence } from "./assessment";
 export function Skills({ p }: { p: Progress }) {
   return (
     <article>
@@ -65,29 +66,42 @@ export function Skills({ p }: { p: Progress }) {
         Habilidades
       </h3>
       {skills.map((name, i) => {
-        const all = p.history.filter((a) => a.skill === name),
-          percent = all.length
-            ? Math.round((100 * all.filter((a) => a.ok).length) / all.length)
-            : 0;
-        const Icon = [Languages, Braces, BookText, PenLine, Headphones][i];
+        const { hits, count, distinct, mastery } = evidence(p.history, name);
+        const Icon = [Languages, Braces, BookText, PenLine, Headphones, Braces][
+          i
+        ];
         return (
           <div
             className="skill"
             key={name}
             style={{
-              color: ["#ac82ff", "#45ddf6", "#628bff", "#ed91fa", "#45e4b6"][i],
+              color: [
+                "#ac82ff",
+                "#45ddf6",
+                "#628bff",
+                "#ed91fa",
+                "#45e4b6",
+                "#ffca57",
+              ][i],
             }}
           >
             <div className="row">
               <Icon size={17} />
               <span>{name}</span>
-              {percent}%
+              {mastery === null ? "Sin evaluar" : mastery + "%"}
             </div>
-            <Bar percent={percent} />
+            <Bar percent={mastery ?? 0} />
+            {count > 0 && (
+              <p className="text-xs">
+                Precisión · {hits}/{count} aciertos · {distinct} ítems distintos
+              </p>
+            )}
           </div>
         );
       })}
-      <p className="caption">Precisión acumulada por habilidad.</p>
+      <p className="caption">
+        Dominio estimado a partir de 3 ejercicios distintos.
+      </p>
     </article>
   );
 }
@@ -102,8 +116,7 @@ export function Dashboard({
 }) {
   const { missions, level, streak, xp } = stats(p);
   const count = p.done.filter((n) => n < 9).length;
-  const unit =
-    lessons.find((u) => !p.done.includes(u.id) && u.id < 9) ?? lessons[0];
+  const unit = lessons[recommended(p)];
   return (
     <>
       <div className="row welcome">
@@ -138,10 +151,10 @@ export function Dashboard({
           </div>
           <h2>{unit.title}</h2>
           <div className="flex items-center gap-3 mb-6">
-            <Clock3 size={16} /> 5 min <i /> 7 ejercicios
+            <Clock3 size={16} /> 8 min <i /> 10 ejercicios
           </div>
           <button className="primary" onClick={() => start(unit.id)}>
-            {count === 9
+            {p.done.includes(unit.id)
               ? "Repasar"
               : p.history.length
                 ? "Continuar aprendiendo"

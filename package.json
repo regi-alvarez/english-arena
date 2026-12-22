@@ -1,6 +1,6 @@
 {
   "name": "english-arena",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -24,5 +24,8 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

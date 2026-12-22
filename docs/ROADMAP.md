@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-- **0.1.0** · Recorrido local A0 y comienzo de A1, talleres técnicos y desafíos individuales.
-- **0.2** · Revisar contenidos con docentes, aceptar traducciones equivalentes, ampliar contextos, programar repasos por concepto y añadir práctica oral voluntaria. Validar retención a una semana.
-- **0.3** · Introducir autenticación opcional, migración consentida desde el navegador y grupos privados en Supabase/PostgreSQL con políticas por usuario. Probar aislamiento y conflictos de sincronización.
-- **0.4** · Incorporar duelos por invitación, reloj y puntuación validados por servidor, clasificación competitiva independiente y controles de privacidad.
+- **v0.2.0** · Diagnóstico y aprendizaje flexible. Validar duración y calibrar la dificultad con estudiantes de informática.
+- **v0.3.0** · Autenticación, usuarios reales y grupos privados. Migración voluntaria, pruebas de aislamiento por fila y sincronización.
+- **v0.4.0** · Rankings reales y desafíos entre amigos. Validación de puntajes en servidor y recompensas idempotentes.
+- **v0.5.0** · Duelos multijugador con reloj compartido, reconexión y resolución de empates.

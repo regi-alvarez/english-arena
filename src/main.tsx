@@ -1,5 +1,9 @@
+import { Placement, Report } from "./Placement";
+import { recommended } from "./assessment";
+import { advancedNotes, notes } from "./bank";
 import { createRoot } from "react-dom/client";
-import { useState } from "react";
+import { parseRoute, routePath } from "./routes";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   BookOpen,
@@ -26,9 +30,10 @@ import { Dashboard, Ranking, Skills } from "./Dashboard";
 
 const tabs = ["Inicio", "Academia", "Arena", "Developers", "Progreso"];
 function App() {
-  const [page, setPage] = useState(0),
-    [unit, setUnit] = useState<Unit>(),
-    [mode, setMode] = useState(""),
+  const [route, setRoute] = useState(() => parseRoute(location.pathname));
+  const { page, id } = route;
+  const unit = id === undefined ? undefined : lessons[id];
+  const [mode, setMode] = useState(""),
     [playing, play] = useState(false);
   const [failed, warn] = useState(false);
   const [p, update] = useState(() => {
@@ -39,6 +44,8 @@ function App() {
       return initial;
     }
   });
+  const [placing, placement] = useState(p.start === undefined && page === 0);
+
   function save(data: Progress) {
     update(data);
     try {
@@ -47,16 +54,25 @@ function App() {
       warn(true);
     }
   }
-  function go(i: number) {
-    setPage(i);
-    setUnit(undefined);
+  function show(next: ReturnType<typeof parseRoute>) {
+    placement(false);
+    setRoute(next);
     play(false);
     setMode("");
     window.scrollTo(0, 0);
   }
+  useEffect(() => {
+    const restore = () => show(parseRoute(location.pathname));
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  function go(page: number, id?: number) {
+    const path = routePath(page, id);
+    if (location.pathname !== path) history.pushState(null, "", path);
+    show({ page, id });
+  }
   function learn(u: Unit) {
-    setUnit(u);
-    window.scrollTo(0, 0);
+    go(u.id < 9 ? 1 : 3, u.id);
   }
   const { level, correct, xp, streak } = stats(p);
   const errors = p.history.filter((a) => !a.ok);
@@ -102,7 +118,9 @@ function App() {
             Almacenamiento local no disponible. El progreso podría perderse.
           </p>
         )}
-        {playing ? (
+        {placing ? (
+          <Placement p={p} save={save} close={() => go(0)} />
+        ) : playing ? (
           <Quiz
             p={p}
             mode={mode}
@@ -121,13 +139,26 @@ function App() {
             </div>
             <h1>{unit.title}</h1>
             <p>{unit.rule}</p>
+            {notes[unit.id] && (
+              <>
+                <p>{notes[unit.id]}</p>
+                <details>
+                  <summary>Contexto avanzado</summary>
+                  {advancedNotes[unit.id]}
+                </details>
+              </>
+            )}
             {unit.pairs.map(([en, es]) => (
               <div className="row option" key={en}>
                 <b>{en}</b>
                 {es}
               </div>
             ))}
-            <p>Completá 7 ejercicios. Con 5 aciertos aprobás la unidad.</p>
+            <p>
+              {unit.id < 9
+                ? "Práctica completa · 7 de 10 aciertos para acreditar."
+                : "Completá 7 ejercicios. Con 5 aciertos aprobás la unidad."}
+            </p>
             <button className="primary" onClick={() => play(true)}>
               Empezar práctica <ChevronRight />
             </button>
@@ -136,7 +167,6 @@ function App() {
           <Dashboard
             p={p}
             start={(i) => {
-              go(1);
               learn(lessons[i]);
             }}
             profile={() => go(4)}
@@ -191,6 +221,10 @@ function App() {
         ) : page === 4 ? (
           <>
             <h1>Player One · Nivel {level}</h1>
+            <button className="primary my-4" onClick={() => placement(true)}>
+              Cambiar punto de partida
+            </button>
+            <Report p={p} />
             <p>
               {xp} XP · {streak} días de racha · {correct} aciertos ·{" "}
               {errors.length} errores
@@ -240,6 +274,7 @@ function App() {
                       {a.skill}
                     </summary>
                     {a.prompt} → {a.answer}
+                    <p>{a.why ?? lessons[a.id].rule}</p>
                   </details>
                 ))}
             </article>
@@ -249,43 +284,62 @@ function App() {
             <h1>{page === 1 ? "Academia" : "English for Developers"}</h1>
             <p>
               {page === 1
-                ? "De A0 a A1 · Aprobá cada unidad para desbloquear la próxima."
+                ? "Explorá cualquier tema. El examen acredita con 4 de 5 aciertos y no suma XP."
                 : "Elegí una situación y practicá inglés técnico."}
             </p>
             <div className="grid md:grid-cols-2 gap-4 mt-7">
               {lessons
                 .filter((u) => u.id < 9 === (page === 1))
                 .map((u) => {
-                  const locked =
-                    page === 1 && u.id > 0 && !p.done.includes(u.id - 1);
+                  const done = p.done.includes(u.id);
+                  const active = p.history.some(
+                    (a) => a.id === u.id && a.source !== "diagnostic",
+                  );
                   return (
-                    <button
-                      className="panel row"
-                      key={u.id}
-                      disabled={locked}
-                      onClick={() => learn(u)}
-                    >
-                      <div>
-                        <div className="eyebrow mb-2">
-                          {u.level} · {(u.id % 9) + 1}
+                    <div className="panel stack" key={u.id}>
+                      <button className="row" onClick={() => learn(u)}>
+                        <div>
+                          <div className="eyebrow mb-2">
+                            {u.level} · {(u.id % 9) + 1}
+                          </div>
+                          <h2>{u.title}</h2>
                         </div>
-                        <h2>{u.title}</h2>
+                        {done ? <Check color="cyan" /> : <ChevronRight />}
+                      </button>
+                      <div className="row flex-wrap">
+                        <span>
+                          {done
+                            ? "Acreditada"
+                            : active
+                              ? "En progreso"
+                              : "Pendiente"}
+                        </span>
+                        {u.id === recommended(p) && <small>Recomendada</small>}
                       </div>
-                      {locked ? (
-                        <Lock />
-                      ) : p.done.includes(u.id) ? (
-                        <Check color="cyan" />
-                      ) : (
-                        <ChevronRight />
-                      )}
-                    </button>
+                      <div className="row flex-wrap">
+                        <button className="primary" onClick={() => learn(u)}>
+                          {done ? "Repasar" : "Estudiar"}
+                        </button>
+                        {page === 1 && (
+                          <button
+                            onClick={() => {
+                              learn(u);
+                              setMode("Examen");
+                              play(true);
+                            }}
+                          >
+                            Rendir examen
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   );
                 })}
             </div>
           </>
         )}
       </main>
-      <footer>English Arena v0.1.0</footer>
+      <footer>English Arena v0.2.0</footer>
     </>
   );
 }

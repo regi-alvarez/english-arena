@@ -1,3 +1,6 @@
+import { extraPractice } from "./assessment";
+import { item } from "./bank";
+import { sessionXP } from "./progress";
 import { useEffect, useState } from "react";
 import { Volume2, X, Heart } from "lucide-react";
 import { lessons, type Unit } from "./content";
@@ -12,9 +15,15 @@ type Props = {
   exit: () => void;
 };
 export function Quiz({ unit, mode, p, save, exit }: Props) {
+  const exam = mode === "Examen";
+  const [from] = useState(p.history.length);
   const timed = mode === modes[2],
     survival = mode === modes[1];
   const [deck] = useState(() => {
+    if (exam)
+      return shuffle([0, 1, 2, 3, 4, 5])
+        .slice(0, 5)
+        .map((i) => item(unit.id, i));
     if (!mode) {
       const items = questions(unit);
       const lastMiss = p.history.findLast((a) => a.id === unit.id && !a.ok);
@@ -25,7 +34,12 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
             Number(b.skill === lastMiss.skill) -
             Number(a.skill === lastMiss.skill),
         );
-      return [items[0], ...practice, items[6]];
+      return [
+        items[0],
+        ...practice,
+        items[6],
+        ...(unit.id < 9 ? extraPractice(unit.id, p) : []),
+      ];
     }
     const pool = lessons.filter(
       (u) =>
@@ -70,9 +84,10 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
     [ended, end] = useState(false),
     [seconds, tick] = useState(60),
     [checked, check] = useState(false);
-  const q = deck[index];
+  const q: Question = deck[index];
+  const required = Math.ceil(deck.length * 0.7);
   function complete(points: number) {
-    save(finish(p, unit.id, mode, points, deck.length));
+    save(finish(p, unit.id, exam ? "" : mode, points, deck.length));
     end(true);
   }
   useEffect(() => {
@@ -100,20 +115,20 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
       {ended ? (
         <div className="stack">
           <h2>
-            {mode
+            {mode && !exam
               ? "Fin del desafío"
-              : score >= 5
-                ? "¡Unidad completada!"
+              : score >= required
+                ? "¡Unidad acreditada!"
                 : "Seguí practicando"}
           </h2>
           <p>
             {score} aciertos de {index + Number(checked)} intentos ·{" "}
-            {score * 10} XP por respuestas
+            {sessionXP(p, from)} XP en esta sesión
           </p>
           <p>
-            {mode
+            {mode && !exam
               ? "Récord personal · " + p.records[mode]
-              : "Necesitás 5 de 7 aciertos para avanzar."}
+              : `Acreditación con ${required} de ${deck.length} aciertos.`}
           </p>
           <button className="primary" onClick={exit}>
             Volver
@@ -122,13 +137,15 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
       ) : (
         <>
           <div className="row my-5">
-            {mode
+            {mode && !exam
               ? "Puntos · " + score
-              : index === 0
-                ? "Práctica guiada"
-                : index === 6
-                  ? "Evaluación"
-                  : "Práctica"}{" "}
+              : exam
+                ? "Acreditación"
+                : index === 0
+                  ? "Práctica guiada"
+                  : index === deck.length - 1
+                    ? "Evaluación"
+                    : "Práctica"}{" "}
             {survival ? (
               <span className="flex gap-2">
                 <Heart />
@@ -153,6 +170,8 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
                   ...p.history,
                   {
                     id: q.id,
+                    source: exam ? "exam" : mode ? "arena" : "practice",
+                    why: q.why,
                     skill,
                     ok,
                     day: dateKey(),
@@ -186,7 +205,7 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
     </section>
   );
 }
-function Exercise({
+export function Exercise({
   q,
   onAnswer,
   guided,
@@ -199,6 +218,8 @@ function Exercise({
     [result, show] = useState<boolean>(),
     [selected, select] = useState<number[]>([]),
     [fallback, read] = useState(!("speechSynthesis" in window));
+  const [heard, listen] = useState(false);
+  const needsAudio = !!q.audio && !fallback && !heard;
   const u = lessons[q.id],
     match = q.kind === "match",
     write = q.kind === "write",
@@ -214,6 +235,7 @@ function Exercise({
       : value;
   function submit(s: string) {
     const ok = normalize(s) === normalize(solution);
+    if (result !== undefined) return;
     show(ok);
     onAnswer(ok, q.audio && fallback ? "Lectura" : q.skill);
   }
@@ -232,6 +254,7 @@ function Exercise({
                 const msg = new SpeechSynthesisUtterance(q.audio);
                 msg.lang = "en-US";
                 msg.rate = 0.8;
+                msg.onend = () => listen(true);
                 msg.onerror = () => read(true);
                 speechSynthesis.speak(msg);
               }}
@@ -273,7 +296,9 @@ function Exercise({
                     ? "bad"
                     : "")
               }
-              disabled={result !== undefined || selected.includes(i)}
+              disabled={
+                needsAudio || result !== undefined || selected.includes(i)
+              }
               onClick={() => {
                 if (match || order) select([...selected, i]);
                 else {
@@ -307,11 +332,9 @@ function Exercise({
       )}
       {result !== undefined && (
         <div role="status" className={"option " + (result ? "good" : "bad")}>
-          <b>
-            {result ? "¡Correcto! +10 XP" : "Respuesta correcta · " + solution}
-          </b>
+          <b>{result ? "¡Correcto!" : "Respuesta correcta · " + solution}</b>
           <p>
-            {q.audio} {u.rule}
+            {q.audio} {q.why ?? u.rule}
           </p>
         </div>
       )}

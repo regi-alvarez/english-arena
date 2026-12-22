@@ -16,7 +16,7 @@ export const normalize = (s: string) =>
     .replace(/\s+/g, " ");
 export function questions(u: Unit) {
   const [a, b, c] = shuffle(u.pairs);
-  const words = [...u.pairs].sort(
+  const words = shuffle(u.pairs).sort(
     (x, y) => y[0].split(" ").length - x[0].split(" ").length,
   )[0];
   const parts = words[0].split(" ");
@@ -81,4 +81,4 @@ export function questions(u: Unit) {
     q("Lectura", u.prompt, u.answer, u.choices),
   ];
 }
-export type Question = ReturnType<typeof questions>[number];
+export type Question = ReturnType<typeof questions>[number] & { why?: string };

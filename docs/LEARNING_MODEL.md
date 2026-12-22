@@ -1,7 +1,22 @@
-# Modelo de aprendizaje
+# Modelo de aprendizaje v0.2.0
 
-A0 es una introducción propia. A1 cubre contenidos iniciales y no acredita el nivel del MCER. Cada unidad combina explicación en español, tres ejemplos, reconocimiento guiado, cinco prácticas y una pregunta contextual final. Se aprueba con cinco aciertos en total. Se puede repetir sin perder puntos.
+A0 es una introducción propia. A1 agrupa temas iniciales con extensiones profesionales de mayor dificultad. Las acreditaciones son internas. Ninguna equivale a un certificado MCER.
 
-Las tareas varían el orden y las expresiones. Se prioriza una práctica de la última habilidad fallada si hay una disponible. En Progreso se propone recuperar errores por consigna. Tras resolverlos se sugiere una unidad aprobada a los 1, 3, 7 o 14 días según los días de práctica. Los intervalos son una aproximación por unidad. La lectura alternativa cuenta como lectura. La corrección escrita tolera mayúsculas, tildes, puntuación básica y espacios, pero espera una sola formulación.
+## Diagnóstico y elección
 
-Cada acierto da 10 XP. Cada día se suman 20 por cinco intentos, 15 por tres aciertos y 10 por leer o escuchar. Cada 200 XP sube el nivel de actividad. La racha cuenta días locales con actividad y se conserva mientras quede tiempo para practicar hoy. La precisión por tipo de tarea orienta el repaso y los récords de Arena cuentan aciertos por partida.
+Se puede iniciar desde cero, elegir una unidad o realizar 27 actividades en tres rondas. El objetivo de 10–15 minutos es estimativo. No hay cuenta regresiva. Cada ronda cubre las nueve unidades. La primera recupera conceptos básicos. La segunda ajusta el ítem según el primer resultado con anclas de escritura, lectura y escucha. La tercera plantea casos avanzados tras dos aciertos, o refuerzo contextual en los demás casos. La lectura alternativa se registra como lectura.
+
+Tres aciertos en un tema lo acreditan. El sistema recomienda el tema pendiente con menos aciertos y desempata por orden curricular. Continúa desde ahí y vuelve al principio si quedan temas. La elección manual permite repasar incluso unidades ya acreditadas. Cambiar el punto de partida conserva intentos y logros.
+
+## Práctica y repaso
+
+Cada unidad incorpora ejemplos, explicaciones y contexto avanzado. Se aprueba con 7/10 en la práctica o 4/5 en el examen. La práctica combina siete actividades base y tres de aplicación, dando preferencia a ejemplos menos recientes. El examen selecciona cinco de seis casos. Developers conserva 5/7. El texto escrito admite diferencias de mayúsculas, acentos, signos básicos y espacios. Los sinónimos pueden requerir revisión.
+
+En Progreso se priorizan errores pendientes y luego el repaso de temas acreditados tras 1, 3, 7 o 14 días de acuerdo con los días practicados.
+
+## Indicadores
+
+- La precisión incluye todos los intentos. La evidencia cuenta combinaciones distintas de unidad, consigna y solución. El progreso académico cuenta unidades acreditadas.
+- Con menos de tres ítems distintos se muestra «Sin evaluar». Después se estima el dominio mediante (aciertos más recientes por ítem + 1) / (ítems distintos + 2). Este suavizado reduce extremos en muestras pequeñas. Es una heurística sin calibración psicométrica.
+- Las fortalezas del informe requieren tres ítems distintos y pleno de aciertos. Los errores sugieren contenidos para reforzar.
+- Se conservan los XP históricos. Práctica y Arena otorgan 10 XP por el primer acierto de cada ítem. Diagnósticos y exámenes quedan fuera de los XP y las misiones. Las misiones de cinco intentos, tres aciertos y lectura o escucha suman respectivamente 20, 15 y 10 XP una vez por día local. Hay un nivel cada 200 XP. La racha cuenta días con actividad y los récords se calculan por partida. No existe XP competitivo canjeable ni clasificación real.
