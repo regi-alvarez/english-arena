@@ -138,6 +138,9 @@ export function Standings({
           )}
           {data.feed.map((a, i) => (
             <div key={i}>
+              <Avatar
+                index={data.rows.find((r) => r.name === a.name)?.avatar}
+              />{" "}
               <b>{a.name}</b> · {a.label}
               <p>{a.day} UTC</p>
             </div>

@@ -41,8 +41,16 @@ test("PostgreSQL: aislamiento de usuarios, roles, comunidad y recompensas", asyn
       assert.equal((await call("my_activity()")).position, null);
       await as(c);
       assert.equal((await call("standings()")).rows[0].name, "older");
-      await run("update public.profiles set global_board=false; reset role");
+      await run(
+        "update public.profiles set global_board=false,avatar=4; reset role",
+      );
     } else await run(sql);
+    if (f.endsWith("_royal_pets.sql")) {
+      const older = await row(
+        "select avatar,global_board from public.profiles where username='older'",
+      );
+      assert.deepEqual(older, { avatar: 4, global_board: false });
+    }
   }
   await run("set role anon");
   await assert.rejects(call("my_activity()"), /permission denied/);
@@ -67,6 +75,14 @@ test("PostgreSQL: aislamiento de usuarios, roles, comunidad y recompensas", asyn
     me: true,
   });
   assert.equal((await call("my_activity()")).position, 1);
+  for (let avatar = 0; avatar < 6; avatar++) {
+    await run(`update public.profiles set avatar=${avatar}`);
+    assert.equal((await call("standings()")).rows[0].avatar, avatar);
+  }
+  await assert.rejects(
+    run("update public.profiles set avatar=6"),
+    /profiles_avatar_check/,
+  );
   const payload = `'{"history":[{"day":"2026-09-01"}],"done":[],"records":{},"welcome":3,"interests":["Música"]}','{}'`;
   assert.equal(await call(`save_learning('${a}',0,${payload},true)`), 1);
   assert.deepEqual(
@@ -120,6 +136,7 @@ test("PostgreSQL: aislamiento de usuarios, roles, comunidad y recompensas", asyn
   assert.equal((await call(`standings('${g.id}')`)).rows.length, 2);
   const [joined] = await call("my_groups()");
   assert.equal(joined.invite, null);
+  assert.equal(joined.members[0].avatar, 5);
   assert.equal(joined.members.length, 2);
   assert.equal(joined.members[0].active, null);
   await assert.rejects(
@@ -160,6 +177,8 @@ test("PostgreSQL: aislamiento de usuarios, roles, comunidad y recompensas", asyn
   );
   await call(`moderate('${post.id}','Publicada')`);
   const result = (await call("lab_feed()")).posts[0];
+  assert.equal(result.avatar, 0);
+  assert.equal(result.comments[0].avatar, 5);
   assert.equal(result.votes, 1);
   assert.equal(result.comments.length, 1);
   assert.equal(result.status, "Publicada");

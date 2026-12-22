@@ -224,19 +224,38 @@ dialog::backdrop {
 dialog p {
   margin: 14px 0;
 }
+.pet-avatar {
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 50%;
+  object-fit: cover;
+}
 .avatars {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(54px, 65px));
   align-items: center;
   gap: clamp(5px, 1vw, 16px);
 }
 .avatars button {
-  width: 65px;
+  aspect-ratio: 1;
+  width: 100%;
   min-width: 0;
   border-radius: 50%;
   border: 2px solid transparent;
   padding: 3px;
 }
+@media (max-width: 540px) {
+  .avatars {
+    grid-template-columns: repeat(3, minmax(0, 65px));
+    justify-content: center;
+    gap: 12px;
+  }
+}
 .avatars img {
+  display: block;
   width: 100%;
 }
 .avatars [aria-pressed="true"] {

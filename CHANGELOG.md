@@ -2,6 +2,7 @@
 
 ## English Arena v0.4.0 — Academy & Community Evolution
 
+- Royal Pets reemplaza los avatares por seis mascotas gratuitas en la bienvenida, el perfil, los rankings, los grupos y Community Lab.
 - Academia jerárquica con cinco niveles, diez módulos, 31 unidades nuevas, cinco integradores y reanudación de prácticas. Se preservan las rutas anteriores.
 - Reemplazo del ejercicio aritmético aleatorio por una ronda de inglés común por fecha UTC. Se corrigieron el campo comprimido, el tratamiento de envíos vencidos y la repetición después del intento oficial.
 - Se retiraron nombres y puntajes inventados. Hay tableros de grupo y global, filtros, participación global automática con opción de ocultarse y actividad configurable.

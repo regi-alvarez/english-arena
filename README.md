@@ -4,7 +4,9 @@
 
 La Academia tiene 40 unidades de acceso libre en diez módulos, desde A0 hasta B2. Cada nivel ofrece un integrador. Los siete talleres técnicos siguen en Developers. Arena incluye tres entrenamientos y un desafío oficial diario. Con una cuenta podés compartir actividad y comparar resultados reales por grupo o en el ranking global. Cada perfil participa automáticamente y puede ocultarse en Configuración de cuenta. El ranking usa el nombre de usuario, nunca el correo.
 
-**Instalación que ya tiene la migración 005.** Revisá las excepciones documentadas y aplicá [solo la 006](docs/SUPABASE.md#perfil-e-historial-en-v040) antes de desplegar el ajuste. En Mi perfil o Progreso se ven las tres últimas actividades y la posición competitiva semanal. Ver historial completo abre /historial con fechas, modalidad y carga de 20 en 20.
+**Royal Pets.** Después de la 006 aplicá [la migración 007](docs/SUPABASE.md#royal-pets) antes de publicar. Si ya tenés la 006, no la repitas.
+
+**Instalación que ya tiene la migración 005.** Revisá las excepciones documentadas y aplicá [la 006](docs/SUPABASE.md#perfil-e-historial-en-v040) antes de desplegar el ajuste. En Mi perfil o Progreso se ven las tres últimas actividades y la posición competitiva semanal. Ver historial completo abre /historial con fechas, modalidad y carga de 20 en 20.
 
 **Actualización desde v0.3.0.** Antes de habilitar esta versión en Vercel, probá [la migración 005 y los controles con dos cuentas](docs/SUPABASE.md#actualizar-desde-v030) en una base aislada. Conservá las mismas dos variables. El cambio de la RPC diaria requiere coordinar base y frontend. Consultá [reglas y límites](docs/LEARNING_MODEL.md) y [validación de la entrega](docs/VALIDATION.md).
 

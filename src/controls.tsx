@@ -112,14 +112,24 @@ export function Modal({
     </dialog>
   );
 }
+// El orden corresponde al índice persistido en profiles.avatar.
+const royalPets = [
+  ["dachshund", "Perro con anteojos de sol"],
+  ["spa", "Mono en el spa"],
+  ["duck", "Pato nadador"],
+  ["cool-cat", "Gato con anteojos de sol"],
+  ["gamer", "Gato gamer"],
+  ["pilot", "Perro piloto"],
+] as const;
+
 export function Avatar({ index = 0 }: { index?: number }) {
+  const [slug] = royalPets[index] ?? royalPets[0];
   return (
     <img
       alt=""
       width="44"
-      className="rounded-full"
-      style={{ filter: "hue-rotate(" + index * 72 + "deg)" }}
-      src="/player.svg"
+      className="pet-avatar"
+      src={`/avatars/royal-pets/${slug}.webp`}
     />
   );
 }
@@ -132,12 +142,12 @@ export function Avatars({
 }) {
   return (
     <fieldset>
-      <legend>Tu avatar</legend>
+      <legend>Tu avatar · Royal Pets</legend>
       <div className="avatars">
-        {["Violeta", "Rosa", "Ámbar", "Verde", "Azul"].map((name, i) => (
+        {royalPets.map(([slug, name], i) => (
           <button
             type="button"
-            key={i}
+            key={slug}
             aria-label={"Avatar " + name}
             aria-pressed={index === i}
             onClick={() => pick(i)}

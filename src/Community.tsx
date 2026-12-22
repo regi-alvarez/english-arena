@@ -1,3 +1,4 @@
+import { Avatar } from "./controls";
 import { Standings } from "./Competition";
 import { useEffect, useState } from "react";
 import { Users, Lightbulb, ThumbsUp, RefreshCw } from "lucide-react";
@@ -13,6 +14,7 @@ type Member = {
   id: string;
   name: string;
   username: string;
+  avatar: number;
   role: Role;
   active: string | null;
 };
@@ -24,7 +26,7 @@ type Group = {
   invite: string | null;
   members: Member[];
 };
-type Comment = { id: string; author: string; body: string };
+type Comment = { id: string; author: string; avatar: number; body: string };
 type Post = Comment & {
   votes: number;
   voted: boolean;
@@ -183,7 +185,7 @@ export function Groups({ profile }: Props) {
             <div className="option" key={m.id}>
               <div className="row flex-wrap">
                 <b>
-                  {m.name} · @{m.username}
+                  <Avatar index={m.avatar} /> {m.name} · @{m.username}
                 </b>
                 <small>{roles[m.role]}</small>
               </div>
@@ -310,7 +312,7 @@ export function Lab({ profile }: Props) {
         <article className="stack" key={post.id}>
           <div className="row flex-wrap">
             <strong>
-              {post.kind} · @{post.author}
+              <Avatar index={post.avatar} /> {post.kind} · @{post.author}
             </strong>
             <small>{post.status}</small>
           </div>
@@ -352,7 +354,7 @@ export function Lab({ profile }: Props) {
           )}
           {post.comments.map((c) => (
             <div key={c.id} className="option">
-              @{c.author} · {c.body}
+              <Avatar index={c.avatar} /> @{c.author} · {c.body}
               {data.moderator && (
                 <button
                   className="block mt-2"

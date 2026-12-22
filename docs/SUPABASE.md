@@ -20,6 +20,7 @@ En un proyecto vacío, abrí **SQL Editor → New query**. Ejecutá cada archivo
 4. [Desafío diario](../supabase/migrations/202609010004_challenge.sql)
 5. [Academia, actividad y clasificación](../supabase/migrations/202609010005_evolution.sql)
 6. [Perfil e historial](../supabase/migrations/202609010006_profile.sql)
+7. [Royal Pets](../supabase/migrations/202609010007_royal_pets.sql)
 
 En una base ya utilizada revisá colisiones de nombres y hacé una copia de seguridad antes de aplicar cambios. Las migraciones asumen el esquema auth administrado por Supabase. El contexto de prueba de tests/security.test.ts es exclusivo de PostgreSQL local.
 
@@ -124,3 +125,9 @@ select to_regprocedure('public.standings(uuid,text,text)') as ranking,
 select has_function_privilege('authenticated','public.my_activity()','execute') as usuario,
        has_function_privilege('anon','public.my_activity()','execute') as anonimo;
 ```
+
+## Royal Pets
+
+Si ya aplicaste 006, ejecutá únicamente 007 en SQL Editor antes de publicar el cliente. Conserva los índices 0–4, admite el 5 y añade el avatar a los miembros y autores sin cambiar permisos. Los perfiles actuales pasan a mostrar la mascota del mismo índice. El orden fijo es perro con anteojos, mono, pato, gato con anteojos, gato gamer y perro piloto. Los WebP se sirven desde public/avatars/royal-pets.
+
+Probá guardar el perro piloto desde Configuración de cuenta, recargá y verificá el perfil, los rankings, los grupos y Community Lab desde otra cuenta autorizada.
