@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## English Arena v0.3.0
+
+- Supabase Auth, rutas protegidas, perfiles y guardado remoto por revisión con importación local opcional.
+- Grupos privados con invitaciones rotables, Community Lab y moderación global.
+- Desafío diario validado en PostgreSQL y XP competitivo separado.
+- Migraciones SQL, pruebas de aislamiento con dos identidades y guía para Vercel.
+
 ## English Arena v0.2.0
 
 - Rutas directas de secciones y unidades, navegación con historial del navegador y preparación para Vercel.

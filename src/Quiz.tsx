@@ -161,7 +161,7 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
             key={index}
             q={q}
             guided={!mode && !index}
-            onAnswer={(ok, skill) => {
+            onAnswer={(ok, skill, response) => {
               check(true);
               setScore(score + Number(ok));
               save({
@@ -170,6 +170,7 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
                   ...p.history,
                   {
                     id: q.id,
+                    response,
                     source: exam ? "exam" : mode ? "arena" : "practice",
                     why: q.why,
                     skill,
@@ -211,7 +212,7 @@ export function Exercise({
   guided,
 }: {
   q: Question;
-  onAnswer: (ok: boolean, skill: string) => void;
+  onAnswer: (ok: boolean, skill: string, response: string) => void;
   guided: boolean;
 }) {
   const [value, set] = useState(""),
@@ -237,7 +238,7 @@ export function Exercise({
     const ok = normalize(s) === normalize(solution);
     if (result !== undefined) return;
     show(ok);
-    onAnswer(ok, q.audio && fallback ? "Lectura" : q.skill);
+    onAnswer(ok, q.audio && fallback ? "Lectura" : q.skill, s);
   }
   return (
     <div className="stack">
@@ -274,6 +275,7 @@ export function Exercise({
       {write ? (
         <input
           aria-label="Respuesta"
+          maxLength={300}
           placeholder="Tu respuesta"
           className="option"
           disabled={result !== undefined}

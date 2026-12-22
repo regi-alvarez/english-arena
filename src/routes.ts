@@ -1,4 +1,13 @@
-const paths = ["/", "/academia", "/arena", "/developers", "/progreso"];
+const paths = [
+  "/",
+  "/academia",
+  "/arena",
+  "/developers",
+  "/progreso",
+  "/cuenta",
+  "/grupos",
+  "/lab",
+];
 
 export function routePath(page: number, id?: number) {
   if (id === undefined) return paths[page];

@@ -111,11 +111,12 @@ export function Placement({ p, save, close }: Props) {
           key={index}
           q={q}
           guided={false}
-          onAnswer={(ok, skill) =>
+          onAnswer={(ok, skill, response) =>
             record([
               ...answers,
               {
                 id: q.id,
+                response,
                 skill,
                 source: "diagnostic",
                 day: dateKey(),

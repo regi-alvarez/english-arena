@@ -4,10 +4,10 @@ SPA de React y TypeScript estricto compilada por Vite. Tailwind aporta utilidade
 
 - main.tsx coordina navegación, perfil y estado. Dashboard y Quiz reciben datos por propiedades.
 - content.ts contiene las unidades. engine.ts genera preguntas tipadas sin depender del DOM. Quiz maneja interacción, síntesis de voz y ciclo de partida.
-- progress.ts calcula estadísticas, repaso, umbrales y récords a partir de intentos fechados. Las respuestas libres del usuario no se guardan.
+- progress.ts calcula estadísticas, repaso, umbrales y récords a partir de intentos fechados. Desde v0.3.0 el historial incluye también la respuesta enviada.
 - storage.ts implementa Repository con localStorage bajo english-arena:v2. La navegación y las partidas incompletas son efímeras.
 
-Para sincronizar, introducir un repositorio asíncrono y estados de carga y error. Asignar identificadores estables a unidades e intentos antes de importar datos. Separar perfiles, grupos, membresías y partidas. El servidor deberá validar resultados competitivos porque el almacenamiento local es editable. El historial actual crece con cada respuesta y está limitado por la cuota del navegador.
+El modo local es independiente de la sesión en la nube. El historial actual crece con cada respuesta y está limitado por la cuota del navegador.
 
 ## v0.2.0
 
@@ -15,8 +15,19 @@ Placement controla la elección inicial y el informe. Quiz comparte Exercise con
 
 Repository<T> define lectura y guardado. progressStore recibe un adaptador de almacenamiento inyectable para las pruebas. Al cargar se prioriza english-arena:v2 y se admite v1 con los mismos índices. La siguiente escritura conserva v1 intacta. Los intentos sin origen conservan su puntuación histórica. Los datos se comparten solo dentro del mismo origen y perfil del navegador. Dos pestañas pueden sobrescribirse entre sí.
 
-Para migrar, introducir carga y guardado asíncronos en la capa de aplicación con una cola para reintentar escrituras, dejando los cálculos independientes de la red. Ver [modelo de datos y seguridad](SUPABASE.md).
+Desde v0.3.0 la sincronización usa una cola en memoria. Ver [modelo de datos y seguridad](SUPABASE.md).
 
 ## Enrutamiento estático
 
 routes.ts traduce las rutas a pestañas y unidades. La URL usa numeración desde 1 dentro de cada sección. El almacenamiento mantiene los índices anteriores desde 0. La API History gestiona la navegación y popstate restaura la vista. Vercel reescribe únicamente las secciones admitidas y sus unidades. Al ampliar el catálogo, actualizá el enrutamiento, vercel.json y tests/routes.test.ts juntos. El estado transitorio de cada ejercicio se conserva en memoria.
+
+## v0.3.0 · Cuentas y servicios
+
+- Account.tsx controla sesión y perfil. Supabase Auth administra contraseñas, confirmación, recuperación y renovación de sesión. Gate protege todas las pantallas cuando se configura el cliente. El menú de cuenta abre /cuenta, /grupos y /lab. Al cambiar de usuario se vuelve a montar el árbol para descartar el estado anterior. La autorización efectiva se implementa en PostgreSQL.
+- cloud.ts contiene el cliente, contratos TypeScript, llamadas remotas y mensajes. El código fuente se comprueba en modo estricto. Se usa skipLibCheck para omitir conflictos entre las declaraciones externas de WebAuthn del SDK y DOM y las referencias de Node en paquetes compartidos.
+- useLearning.ts elige almacenamiento por navegador o cuenta y serializa escrituras. learning guarda un documento JSONB por usuario. state contiene intentos, respuestas, aciertos, fechas, recorrido, último diagnóstico, acreditaciones y récords. summary conserva la última estimación de habilidades, nivel, XP, racha y logros. La interfaz recalcula lo dependiente del día. Los intentos diagnósticos se guardan al finalizar. Los datos heredados sin respuesta no se inventan.
+- save_learning exige el UUID autenticado y la revisión leída. La revisión cero crea una única fila. Una importación posterior falla. Un segundo escritor obsoleto recibe un conflicto y debe recargar. Los cambios locales pendientes pueden perderse al salir o recargar. No hay mezcla automática ni cola duradera sin conexión. Las partidas incompletas siguen siendo efímeras. Para grandes historiales se prevé normalizar intentos con identificadores idempotentes, paginación y sincronización incremental.
+- Community.tsx consulta grupos y actividad por my_groups. manage_group valida roles y bloquea la fila del grupo durante mutaciones. Solo propietario y administradores obtienen el código. El resto de los integrantes ve alias, nombre, rol y fecha de actividad opcional. Las respuestas y métricas privadas no se comparten.
+- Community Lab requiere sesión. Las escrituras ordinarias usan permisos por columna y RLS. Los votos tienen clave compuesta. lab_feed devuelve autores por alias y conteos. moderate exige un moderador global en ea_private. La condición de administrador de equipo no concede esa capacidad. Las novedades se distribuyen con el frontend. No hay mensajes privados. El feed se recarga a pedido y aún no tiene paginación ni protección específica contra spam.
+- Los procedimientos SECURITY DEFINER usan search_path vacío, objetos calificados, actor obtenido de auth.uid() y permisos de ejecución explícitos. Las tablas privadas tienen RLS sin políticas de cliente. Los datos de aprendizaje son editables por su titular y nunca determinan el puntaje competitivo. daily_challenge genera la consigna en servidor y conserva la solución privada hasta registrar la única respuesta diaria. El resultado y la recompensa se fijan en una actualización condicional por jugador y día UTC. Total competitivo se obtiene sumando esos resultados. Los retos locales con respuestas en el cliente son solamente entrenamiento.
+- Para v0.4 se prevén challenges (grupo, período, modo), challenge_players (desafío, usuario, estado), rondas privadas y recompensas únicas por participante y ronda. Los rankings se derivarán de resultados validados filtrados por membresía. Para v0.5 los duelos añadirán rondas con tiempos y estado de reconexión en servidor.

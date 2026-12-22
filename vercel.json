@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/cuenta", "destination": "/index.html" },
+    { "source": "/grupos", "destination": "/index.html" },
+    { "source": "/lab", "destination": "/index.html" },
     { "source": "/academia", "destination": "/index.html" },
     { "source": "/academia/:unit([1-9])", "destination": "/index.html" },
     { "source": "/developers", "destination": "/index.html" },

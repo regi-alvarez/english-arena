@@ -1,4 +1,5 @@
 export type Attempt = {
+  response?: string;
   source?: "diagnostic" | "exam" | "practice" | "arena";
   why?: string;
   id: number;

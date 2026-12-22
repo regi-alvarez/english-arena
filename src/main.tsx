@@ -23,38 +23,29 @@ import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/space-grotesk/index.css";
 import "./style.css";
 import { lessons, type Unit } from "./content";
-import { initial, stats, reviewFor, type Progress } from "./progress";
-import { local } from "./storage";
+import { stats, reviewFor } from "./progress";
+import { Gate, Avatar, ProfileForm, type Account } from "./Account";
+import { useLearning } from "./useLearning";
+import { db, message } from "./cloud";
+import { Groups, Lab, Challenge } from "./Community";
 import { Quiz, modes } from "./Quiz";
 import { Dashboard, Ranking, Skills } from "./Dashboard";
 
 const tabs = ["Inicio", "Academia", "Arena", "Developers", "Progreso"];
-function App() {
+function App({ account }: { account?: Account }) {
   const [route, setRoute] = useState(() => parseRoute(location.pathname));
   const { page, id } = route;
   const unit = id === undefined ? undefined : lessons[id];
   const [mode, setMode] = useState(""),
     [playing, play] = useState(false);
-  const [failed, warn] = useState(false);
-  const [p, update] = useState(() => {
-    try {
-      return local.load();
-    } catch {
-      warn(true);
-      return initial;
-    }
-  });
+  const { p, save, failed, status, flush, unsaved } = useLearning(account);
   const [placing, placement] = useState(p.start === undefined && page === 0);
-
-  function save(data: Progress) {
-    update(data);
-    try {
-      local.save(data);
-    } catch {
-      warn(true);
-    }
-  }
+  const [menu, toggle] = useState(false),
+    [notice, say] = useState("");
+  const player = account?.profile.display_name ?? "Player One";
   function show(next: ReturnType<typeof parseRoute>) {
+    toggle(false);
+    say("");
     placement(false);
     setRoute(next);
     play(false);
@@ -106,19 +97,96 @@ function App() {
               );
             })}
           </nav>
-          <button className="profile" aria-label="Perfil" onClick={() => go(4)}>
-            <img src="/player.svg" />
-            <ChevronDown size={16} />
-          </button>
+          <div
+            className="account-menu"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") toggle(false);
+            }}
+          >
+            <button
+              className="profile"
+              aria-expanded={menu}
+              aria-label="Perfil"
+              onClick={() => toggle(!menu)}
+            >
+              <Avatar index={account?.profile.avatar} />
+              <ChevronDown size={16} />
+            </button>
+            {menu && (
+              <div className="panel stack popover">
+                <strong>{player}</strong>
+                <button onClick={() => go(4)}>Mi progreso e historial</button>
+                {account ? (
+                  <>
+                    <button onClick={() => go(5)}>
+                      Configuración de cuenta
+                    </button>
+                    <button onClick={() => go(6)}>Grupos privados</button>
+                    <button onClick={() => go(7)}>Community Lab</button>
+                    <button
+                      onClick={async () => {
+                        if (
+                          unsaved() &&
+                          !confirm(
+                            "Hay cambios sin guardar. ¿Salir aunque se pierdan?",
+                          )
+                        )
+                          return;
+                        const { error } = await db().auth.signOut({
+                          scope: "local",
+                        });
+                        if (error) say(message(error));
+                      }}
+                    >
+                      Cerrar sesión
+                    </button>
+                  </>
+                ) : (
+                  <p>Modo local · Cuentas y comunidad requieren Supabase.</p>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </header>
       <main className="wrap">
-        {failed && (
+        {notice && <p role="alert">{notice}</p>}
+        {account && (
+          <div className="row flex-wrap mb-4">
+            <div className="flex gap-4">
+              <button onClick={() => go(6)}>Grupos</button>
+              <button onClick={() => go(7)}>Community Lab</button>
+            </div>
+            <span role="status">{status}</span>
+            {failed && (
+              <button onClick={() => flush()}>Reintentar guardado</button>
+            )}
+          </div>
+        )}
+        {!account && failed && (
           <p role="alert">
             Almacenamiento local no disponible. El progreso podría perderse.
           </p>
         )}
-        {placing ? (
+        {page >= 5 && !account ? (
+          <article>
+            Para acceder a esta sección hace falta configurar Supabase.
+          </article>
+        ) : page === 5 && account ? (
+          <section className="panel narrow">
+            <ProfileForm
+              profile={account.profile}
+              done={(data) => {
+                account.update(data);
+                say("Perfil actualizado");
+              }}
+            />
+          </section>
+        ) : page === 6 && account ? (
+          <Groups profile={account.profile} />
+        ) : page === 7 && account ? (
+          <Lab profile={account.profile} />
+        ) : placing ? (
           <Placement p={p} save={save} close={() => go(0)} />
         ) : playing ? (
           <Quiz
@@ -165,6 +233,7 @@ function App() {
           </section>
         ) : page === 0 ? (
           <Dashboard
+            player={player}
             p={p}
             start={(i) => {
               learn(lessons[i]);
@@ -173,10 +242,12 @@ function App() {
           />
         ) : page === 2 ? (
           <>
-            <h1>
-              Arena <small>Demo</small>
-            </h1>
-            <p>Competí contra tu récord con los temas que ya practicaste.</p>
+            <h1>Arena {!account && <small>Demo</small>}</h1>
+            {account && <Challenge />}
+            <p>
+              Entrenamiento individual · Competí contra tu récord. Estos modos
+              solo suman XP de aprendizaje.
+            </p>
             <div className="cards">
               <section className="stack wide">
                 {modes.map((m, i) => (
@@ -220,10 +291,17 @@ function App() {
           </>
         ) : page === 4 ? (
           <>
-            <h1>Player One · Nivel {level}</h1>
+            <h1>
+              {player} · Nivel {level}
+            </h1>
             <button className="primary my-4" onClick={() => placement(true)}>
               Cambiar punto de partida
             </button>
+            <p>
+              Academia · {p.done.filter((id) => id < 9).length}/9 unidades
+              acreditadas · Rango competitivo pendiente
+            </p>
+            {account && <p>Objetivo · {account.profile.goal}</p>}
             <Report p={p} />
             <p>
               {xp} XP · {streak} días de racha · {correct} aciertos ·{" "}
@@ -274,6 +352,9 @@ function App() {
                       {a.skill}
                     </summary>
                     {a.prompt} → {a.answer}
+                    {a.response !== undefined && (
+                      <p>Tu respuesta · {a.response}</p>
+                    )}
                     <p>{a.why ?? lessons[a.id].rule}</p>
                   </details>
                 ))}
@@ -339,8 +420,14 @@ function App() {
           </>
         )}
       </main>
-      <footer>English Arena v0.2.0</footer>
+      <footer>English Arena v0.3.0</footer>
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <Gate>
+    {(account) => (
+      <App key={account?.profile.id ?? "local"} account={account} />
+    )}
+  </Gate>,
+);

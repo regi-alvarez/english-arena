@@ -491,3 +491,49 @@ input:focus-visible {
     font-size: 20px;
   }
 }
+.account-menu {
+  position: relative;
+}
+.popover {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  z-index: 5;
+  width: min(285px, 90vw);
+  box-shadow: 0 20px 60px #06071ef5;
+}
+.popover button {
+  text-align: left;
+}
+.popover button:hover,
+.community button:hover {
+  text-decoration: underline;
+}
+label .option,
+textarea.option {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+.panel,
+article,
+h1,
+[role="status"] {
+  overflow-wrap: anywhere;
+}
+.community {
+  max-width: 880px;
+  margin: auto;
+}
+.community input,
+.community select {
+  width: 100%;
+  min-width: 0;
+}
+[role="alert"] {
+  color: #ffacb6;
+}
+.community code {
+  user-select: all;
+  color: #71e2ff;
+}

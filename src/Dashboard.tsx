@@ -106,6 +106,7 @@ export function Skills({ p }: { p: Progress }) {
   );
 }
 export function Dashboard({
+  player,
   p,
   start,
   profile,
@@ -113,6 +114,7 @@ export function Dashboard({
   p: Progress;
   start: (id: number) => void;
   profile: () => void;
+  player: string;
 }) {
   const { missions, level, streak, xp } = stats(p);
   const count = p.done.filter((n) => n < 9).length;
@@ -122,7 +124,8 @@ export function Dashboard({
       <div className="row welcome">
         <div>
           <h1>
-            ¡Hola, Player One<span>!</span>
+            ¡Hola, {player}
+            <span>!</span>
           </h1>
           <p>¿Listo para tu próximo desafío?</p>
         </div>
