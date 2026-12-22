@@ -1,3 +1,4 @@
+import { interestCards } from "./interests";
 import { extraPractice } from "./assessment";
 import { item } from "./bank";
 import { sessionXP } from "./progress";
@@ -71,12 +72,14 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
       ]),
     ]);
     const size = timed || survival ? 100 : 5;
-    return Array.from({ length: Math.ceil(size / choices.length) }, () =>
+    const custom = mode === modes[0] ? interestCards(p).slice(0, 2) : [];
+    const base = Array.from({ length: Math.ceil(size / choices.length) }, () =>
       shuffle(choices),
     )
       .flat()
-      .slice(0, size)
+      .slice(0, size - custom.length)
       .map((q) => ({ ...q, options: shuffle(q.options) }));
+    return custom.length ? shuffle([...custom, ...base]) : base;
   });
   const [deadline] = useState(() => Date.now() + 60000);
   const [index, next] = useState(0),

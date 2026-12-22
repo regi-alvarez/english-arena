@@ -24,3 +24,7 @@ En Progreso se priorizan errores pendientes y luego el repaso de temas acreditad
 ## Comunidad y competencia desde v0.3.0
 
 La experiencia formativa y el nivel de actividad se mantienen separados del dominio educativo y del rango futuro. Las cuentas conectadas disponen de un ejercicio diario de interpretación de resultados de compilación. El servidor concede 10 XP competitivos por una respuesta acertada, como máximo una vez al día UTC. El entrenamiento individual, los diagnósticos y las importaciones nunca incrementan este saldo. Los rankings continúan siendo ilustrativos.
+
+## Intereses
+
+Las nueve unidades iniciales alternan ejemplos bilingües por unidad y cada diez intentos en esa unidad. El desafío individual reserva dos de sus cinco preguntas para traducciones de los temas elegidos. Prioriza las menos vistas y desempata al azar. Sin intereses se usa el banco habitual. Los objetivos se muestran en Progreso. Los intereses no alteran el diagnóstico, los exámenes, el desafío diario ni sus premios.

@@ -59,3 +59,12 @@ Primero probá en Preview desde develop, idealmente con un proyecto de prueba ai
 4. Publicá como A en /lab. Comentá y votá como B. Recargá y comprobá que el voto no se pueda repetir. Concedé moderación a A desde SQL Editor, actualizá y verificá que solo A pueda cambiar el estado y moderar.
 5. Abrí /arena y enviá una respuesta al desafío diario. Recargá en el segundo dispositivo de la misma cuenta. Deben coincidir el resultado y los puntos. Las prácticas individuales y los XP importados quedan fuera del total competitivo.
 6. Revisá las rutas /cuenta, /grupos y /lab con recarga directa en móvil y escritorio. Mirá los registros de Auth y la Data API para diagnosticar errores sin copiar credenciales ni tokens.
+
+## Validar la bienvenida en Preview
+
+Con el esquema de v0.3.0 no hace falta ejecutar más SQL. Usá una URL de retorno permitida para el entorno de prueba y activá Confirm email para comprobar el flujo con verificación.
+
+1. Registrá una dirección nueva y abrí el enlace recibido. Elegí avatar y usuario. Volvé atrás desde intereses y comprobá que se mantengan ambos.
+2. Elegí un tema, avanzá y recargá. Verificá el paso de objetivos también en otro dispositivo. Probá Omitir y elegí el diagnóstico. Avanzá una pregunta, esperá el guardado y recargá. Comprobá que solo al finalizar se sumen las respuestas al historial.
+3. Cambiá los intereses en /cuenta y revisá los ejemplos en /academia/1 y las traducciones de Desafío individual. Con otra cuenta probá empezar desde cero o elegir una unidad.
+4. Cerrá sesión, pedí recuperar el acceso y abrí el correo más reciente. Guardá una contraseña diferente, cerrá sesión y comprobá el ingreso con la contraseña nueva. Confirmá que el perfil y el historial sigan disponibles.

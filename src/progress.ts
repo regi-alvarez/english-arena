@@ -1,3 +1,4 @@
+import type { Topic } from "./interests.ts";
 export type Attempt = {
   response?: string;
   source?: "diagnostic" | "exam" | "practice" | "arena";
@@ -10,6 +11,9 @@ export type Attempt = {
   answer: string;
 };
 export type Progress = {
+  interests?: Topic[];
+  welcome?: 1 | 2 | 3 | 4;
+  diagnostic?: { sequence: number[]; answers: Attempt[] };
   start?: number;
   selected?: number;
   report?: Attempt[];

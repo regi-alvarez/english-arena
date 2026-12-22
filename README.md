@@ -2,6 +2,12 @@
 
 Aplicación de práctica de inglés para hispanohablantes, con 9 unidades de acceso libre, 7 talleres para informática y 3 modalidades individuales de Arena. El ranking es ilustrativo y los duelos son una vista previa.
 
+## Bienvenida con Supabase
+
+Registrate con correo y contraseña. Si el proyecto pide confirmación, abrí el enlace del correo. Elegí un nombre de jugador y un avatar, seleccioná intereses y objetivos opcionales y decidí si querés hacer el diagnóstico, empezar desde cero o elegir una unidad. Al cambiar de paso, se guarda el avance. En el diagnóstico iniciado desde la bienvenida, cada vez que pulsás **Siguiente** se guarda el borrador. Esperá la confirmación de guardado antes de cerrar.
+
+Las cuentas con progreso previo entran directamente. En **Perfil → Configuración de cuenta** podés cambiar el avatar, los nombres, los intereses y el objetivo. Para cambiar de recorrido usá **Progreso → Cambiar punto de partida**. La instalación existente de v0.3.0 usa las mismas variables y tablas. Consultá la [validación con cuentas reales](docs/SUPABASE.md).
+
 ## Usuarios y comunidad
 
 La v0.3.0 incorpora cuentas por correo, perfil, historial sincronizado, grupos privados, Community Lab y un desafío diario con validación en PostgreSQL. La clasificación semanal sigue identificada como demostración.
@@ -33,7 +39,7 @@ Consultá [visión](docs/PRODUCT_VISION.md), [aprendizaje](docs/LEARNING_MODEL.m
 
 ## Actualización desde v0.1.0
 
-Usá el mismo navegador, protocolo, host y puerto para recuperar los datos. La primera escritura guarda el perfil actualizado en una clave nueva. Si ya tenías un perfil, entrá en Progreso → Cambiar punto de partida para realizar el diagnóstico. Se guardan las evaluaciones diagnósticas completas. Si abandonás una antes del informe, tendrás que empezar de nuevo.
+Usá el mismo navegador, protocolo, host y puerto para recuperar los datos. La primera escritura guarda el perfil actualizado en una clave nueva. Si ya tenías un perfil, entrá en Progreso → Cambiar punto de partida para realizar el diagnóstico. Se guardan las evaluaciones diagnósticas completas. En modo local, si abandonás una antes del informe, tendrás que empezar de nuevo.
 
 El diagnóstico dura aproximadamente 10–15 minutos, sin límite de tiempo. No otorga una certificación oficial. Los ejercicios escritos esperan la formulación indicada. El proyecto funciona sin Supabase ni credenciales. Consultá el [procedimiento de configuración](docs/SUPABASE.md).
 
@@ -74,5 +80,5 @@ La compilación incluye TypeScript estricto. Revisá cualquier alerta de depende
 ### Verificación posterior
 
 - Abrí y recargá directamente `/`, `/academia`, `/academia/9`, `/arena`, `/developers`, `/developers/7` y `/progreso`. Probá Atrás y Adelante. Las reglas de `vercel.json` envían las rutas válidas a `index.html` y dejan los recursos estáticos fuera de la reescritura.
-- Revisá el menú a 375 px y en escritorio. Completá una práctica y verificá el historial tras recargar. La URL identifica la sección o lección. Al recargar, las partidas, los exámenes y los diagnósticos en curso no se reanudan.
+- Revisá el menú a 375 px y en escritorio. Completá una práctica y verificá el historial tras recargar. La URL identifica la sección o lección. Al recargar, las partidas, los exámenes y los diagnósticos iniciados desde Progreso no se reanudan.
 - En modo local el almacenamiento está aislado por origen. Usá el mismo dominio de producción para conservar el progreso entre despliegues. Los perfiles de localhost, de cada Preview y de otros dominios no se trasladan automáticamente. Un rollback del código tampoco restaura datos del navegador.

@@ -67,18 +67,23 @@ export function Report({ p }: { p: Progress }) {
   );
 }
 export function Placement({ p, save, close }: Props) {
-  const [step, set] = useState("choose");
-  const [answers, record] = useState<Attempt[]>([]);
-  const [sequence] = useState(() => [
-    ...routeOrder,
-    ...shuffle(routeOrder),
-    ...shuffle(routeOrder),
-  ]);
-  const [index, next] = useState(0);
+  const [step, set] = useState(p.diagnostic ? "test" : "choose");
+  const [answers, record] = useState<Attempt[]>(p.diagnostic?.answers ?? []);
+  const [sequence] = useState(
+    () =>
+      p.diagnostic?.sequence ?? [
+        ...routeOrder,
+        ...shuffle(routeOrder),
+        ...shuffle(routeOrder),
+      ],
+  );
+  const [index, next] = useState(answers.length);
   const [id, choose] = useState(recommended(p));
-  const [q, question] = useState(() => diagnosticItem(sequence[0], []));
+  const [q, question] = useState(() =>
+    diagnosticItem(sequence[index], answers),
+  );
   function start(start: number) {
-    save({ ...p, start, selected: start });
+    save({ ...p, diagnostic: undefined, start, selected: start });
     close();
   }
   if (step === "report")
@@ -97,6 +102,7 @@ export function Placement({ p, save, close }: Props) {
           <strong>Diagnóstico · {index + 1}/27</strong>
           <button
             onClick={() => {
+              if (p.diagnostic) save({ ...p, diagnostic: undefined });
               record([]);
               next(0);
               question(diagnosticItem(0, []));
@@ -133,9 +139,11 @@ export function Placement({ p, save, close }: Props) {
             className="primary"
             onClick={() => {
               if (index === 26) {
-                save(diagnose(p, answers));
+                save(diagnose({ ...p, diagnostic: undefined }, answers));
                 set("report");
               } else {
+                if (p.diagnostic)
+                  save({ ...p, diagnostic: { sequence, answers } });
                 question(diagnosticItem(sequence[index + 1], answers));
                 next(index + 1);
               }

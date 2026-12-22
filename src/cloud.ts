@@ -41,6 +41,14 @@ export type CloudState = {
 export function message(err: unknown) {
   const error = err as { message?: string; code?: string };
   const detail = error?.message ?? "";
+  if (error?.code === "email_address_invalid")
+    return "Revisá la dirección de correo.";
+  if (error?.code === "user_already_exists")
+    return "Ese correo ya está registrado. Iniciá sesión o recuperá tu contraseña.";
+  if (error?.code === "same_password")
+    return "Elegí una contraseña distinta de la anterior.";
+  if (error?.code === "weak_password")
+    return "Probá una contraseña más larga con letras, números y símbolos.";
   if (detail.includes("revision_conflict"))
     return "Hay cambios en otro dispositivo. Recargá para recuperar la versión guardada.";
   if (error?.code === "23505") return "Ese nombre o registro ya existe.";

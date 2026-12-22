@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## Rediseño de acceso y bienvenida
+
+- Acceso, alta y recuperación con ilustración original, campos accesibles, controles de contraseña y avisos de carga y error.
+- Bienvenida en cuatro pasos con preferencias editables y reanudación del diagnóstico inicial desde la última pregunta guardada.
+- Ejemplos de Academia y traducciones del desafío individual según intereses. Se mantienen las reglas del desafío diario.
+
 ## English Arena v0.3.0
 
 - Supabase Auth, rutas protegidas, perfiles y guardado remoto por revisión con importación local opcional.

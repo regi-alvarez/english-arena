@@ -36,8 +36,16 @@ test("PostgreSQL: aislamiento de usuarios, roles, comunidad y recompensas", asyn
   await run(
     "insert into public.profiles(username,display_name) values('alpha','A')",
   );
-  const payload = `'{"history":[{"day":"2026-09-01"}],"done":[],"records":{}}','{}'`;
+  const payload = `'{"history":[{"day":"2026-09-01"}],"done":[],"records":{},"welcome":3,"interests":["Música"]}','{}'`;
   assert.equal(await call(`save_learning('${a}',0,${payload},true)`), 1);
+  assert.deepEqual(
+    (await row("select state from public.learning")).state.interests,
+    ["Música"],
+  );
+  assert.equal(
+    (await row("select state from public.learning")).state.welcome,
+    3,
+  );
   await assert.rejects(
     call(`save_learning('${a}',0,${payload},true)`),
     /revision_conflict/,

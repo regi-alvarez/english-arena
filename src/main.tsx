@@ -1,3 +1,4 @@
+import { lessonExample } from "./interests";
 import { Placement, Report } from "./Placement";
 import { recommended } from "./assessment";
 import { advancedNotes, notes } from "./bank";
@@ -39,7 +40,10 @@ function App({ account }: { account?: Account }) {
   const [mode, setMode] = useState(""),
     [playing, play] = useState(false);
   const { p, save, failed, status, flush, unsaved } = useLearning(account);
-  const [placing, placement] = useState(p.start === undefined && page === 0);
+  const theme = unit && lessonExample(p, unit.id);
+  const [placing, placement] = useState(
+    !!p.diagnostic || (p.start === undefined && page === 0),
+  );
   const [menu, toggle] = useState(false),
     [notice, say] = useState("");
   const player = account?.profile.display_name ?? "Player One";
@@ -172,11 +176,15 @@ function App({ account }: { account?: Account }) {
           <article>
             Para acceder a esta sección hace falta configurar Supabase.
           </article>
+        ) : placing ? (
+          <Placement p={p} save={save} close={() => go(0)} />
         ) : page === 5 && account ? (
           <section className="panel narrow">
             <ProfileForm
               profile={account.profile}
-              done={(data) => {
+              preferences={p.interests}
+              done={(data, interests) => {
+                save({ ...p, interests });
                 account.update(data);
                 say("Perfil actualizado");
               }}
@@ -186,8 +194,6 @@ function App({ account }: { account?: Account }) {
           <Groups profile={account.profile} />
         ) : page === 7 && account ? (
           <Lab profile={account.profile} />
-        ) : placing ? (
-          <Placement p={p} save={save} close={() => go(0)} />
         ) : playing ? (
           <Quiz
             p={p}
@@ -215,6 +221,13 @@ function App({ account }: { account?: Account }) {
                   {advancedNotes[unit.id]}
                 </details>
               </>
+            )}
+            {theme && (
+              <aside className="option">
+                <div className="eyebrow">{theme.topic}</div>
+                <b>{theme.en}</b>
+                <p>{theme.es}</p>
+              </aside>
             )}
             {unit.pairs.map(([en, es]) => (
               <div className="row option" key={en}>
