@@ -25,5 +25,5 @@
 ## Desde v0.4.0
 
 - No reasignes los IDs 0–46. Los talleres permanecen en 9–15. Verificá la correspondencia con el catálogo SQL usando npm test. Mantené scripts/catalog.mjs sincronizado y versioná los cambios en nuevas migraciones.
-- Probá la ronda UTC con dos usuarios y doble envío. No empaquetes claves de respuestas oficiales en dist. Conservá el consentimiento independiente para ranking global, actividad pública y actividad de grupo.
+- Probá la ronda UTC con dos usuarios y doble envío. No empaquetes claves de respuestas oficiales en dist. El ranking global incluye a todo perfil salvo exclusión en ajustes. Las opciones de compartir actividad pública y de grupo requieren decisiones independientes. No reejecutes el alta masiva de 006.
 - Separá los XP personales, las evidencias del catálogo y los puntos oficiales. No agregues participantes de prueba a las vistas reales. Validá el cambio conjunto de RPC y cliente en un entorno aislado antes de producción.

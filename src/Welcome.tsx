@@ -128,7 +128,7 @@ export function ProfileForm({
         avatar,
         ...(!first
           ? {
-              global_board: fields.has("global"),
+              global_board: !fields.has("hideGlobal"),
               share_team: fields.has("teamActivity"),
               share_global: fields.has("publicActivity"),
               share_activity: fields.has("share"),
@@ -218,11 +218,10 @@ export function ProfileForm({
           <label>
             <input
               type="checkbox"
-              name="global"
-              defaultChecked={profile.global_board}
+              name="hideGlobal"
+              defaultChecked={!profile.global_board}
             />{" "}
-            Participar en el ranking global con mi nombre visible, avatar y
-            puntuaciones
+            Ocultar mi perfil del ranking global
           </label>
           <label>
             <input

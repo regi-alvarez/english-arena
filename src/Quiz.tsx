@@ -226,6 +226,11 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
                     id: q.id,
                     exerciseId: [q.id, q.kind, q.prompt, q.answer].join("|"),
                     response,
+                    at: new Date().toISOString(),
+                    modality: final
+                      ? "Integrador"
+                      : mode ||
+                        (unit.level === "DEV" ? "Developers" : "Práctica"),
                     source: exam ? "exam" : mode ? "arena" : "practice",
                     why: q.why,
                     skill,

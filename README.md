@@ -2,7 +2,9 @@
 
 **Don't just study English. Play it.**
 
-La Academia tiene 40 unidades de acceso libre en diez módulos, desde A0 hasta B2. Cada nivel ofrece un integrador. Los siete talleres técnicos siguen en Developers. Arena incluye tres entrenamientos y un desafío oficial diario. Con una cuenta podés compartir actividad y comparar resultados reales por grupo o en el ranking global voluntario.
+La Academia tiene 40 unidades de acceso libre en diez módulos, desde A0 hasta B2. Cada nivel ofrece un integrador. Los siete talleres técnicos siguen en Developers. Arena incluye tres entrenamientos y un desafío oficial diario. Con una cuenta podés compartir actividad y comparar resultados reales por grupo o en el ranking global. Cada perfil participa automáticamente y puede ocultarse en Configuración de cuenta. El ranking usa el nombre de usuario, nunca el correo.
+
+**Instalación que ya tiene la migración 005.** Revisá las excepciones documentadas y aplicá [solo la 006](docs/SUPABASE.md#perfil-e-historial-en-v040) antes de desplegar el ajuste. En Mi perfil o Progreso se ven las tres últimas actividades y la posición competitiva semanal. Ver historial completo abre /historial con fechas, modalidad y carga de 20 en 20.
 
 **Actualización desde v0.3.0.** Antes de habilitar esta versión en Vercel, probá [la migración 005 y los controles con dos cuentas](docs/SUPABASE.md#actualizar-desde-v030) en una base aislada. Conservá las mismas dos variables. El cambio de la RPC diaria requiere coordinar base y frontend. Consultá [reglas y límites](docs/LEARNING_MODEL.md) y [validación de la entrega](docs/VALIDATION.md).
 
@@ -16,7 +18,7 @@ Las cuentas con progreso previo entran directamente. En **Perfil → Configuraci
 
 La v0.3.0 incorpora cuentas por correo, perfil, historial sincronizado, grupos privados, Community Lab y un desafío diario con validación en PostgreSQL.
 
-**Para activar cuentas en la aplicación existente**, seguí [la guía de Supabase y Vercel](docs/SUPABASE.md). En un proyecto vacío aplicá las cinco migraciones, configurá Auth y agregá `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` antes de recompilar. Usá .env.example como referencia. No se usan claves administrativas en Vite.
+**Para activar cuentas en la aplicación existente**, seguí [la guía de Supabase y Vercel](docs/SUPABASE.md). En un proyecto vacío aplicá las seis migraciones, configurá Auth y agregá `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` antes de recompilar. Usá .env.example como referencia. No se usan claves administrativas en Vite.
 
 Sin ambas variables se conserva el modo local. Al activar Supabase se requiere iniciar sesión. La primera vez, antes de guardar en una cuenta nueva, podés importar el historial del mismo origen. No se borra la copia local. No importes datos de otras personas en dispositivos compartidos. Las respuestas de práctica se guardan en tu historial privado. Evitá introducir datos personales en ejercicios, publicaciones o comentarios.
 
@@ -83,6 +85,6 @@ La compilación incluye TypeScript estricto. Revisá cualquier alerta de depende
 
 ### Verificación posterior
 
-- Abrí y recargá directamente `/`, `/academia`, `/academia/9`, `/academia/47`, `/arena`, `/developers`, `/developers/7` y `/progreso`. Probá Atrás y Adelante. Las reglas de `vercel.json` envían las rutas válidas a `index.html` y dejan los recursos estáticos fuera de la reescritura.
+- Abrí y recargá directamente `/`, `/academia`, `/academia/9`, `/academia/47`, `/arena`, `/developers`, `/developers/7`, `/historial` y `/progreso`. Probá Atrás y Adelante. Las reglas de `vercel.json` envían las rutas válidas a `index.html` y dejan los recursos estáticos fuera de la reescritura.
 - Revisá el menú a 375 px y en escritorio. Completá una práctica y verificá el historial tras recargar. La URL identifica la sección o lección. Al recargar, las partidas, los exámenes y los diagnósticos iniciados desde Progreso no se reanudan.
 - En modo local el almacenamiento está aislado por origen. Usá el mismo dominio de producción para conservar el progreso entre despliegues. Los perfiles de localhost, de cada Preview y de otros dominios no se trasladan automáticamente. Un rollback del código tampoco restaura datos del navegador.

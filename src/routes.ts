@@ -7,6 +7,7 @@ const paths = [
   "/cuenta",
   "/grupos",
   "/lab",
+  "/historial",
 ];
 
 export function routePath(page: number, id?: number) {

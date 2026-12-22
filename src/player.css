@@ -1,0 +1,240 @@
+.player {
+  max-width: 860px;
+  margin: auto;
+  gap: 14px;
+}
+.player .identity,
+.player > article,
+.highlights article,
+.player > .panel {
+  padding: clamp(15px, 3vw, 24px);
+  border: 1px solid #353952;
+  border-radius: 24px;
+  background: #131829;
+  gap: 11px;
+}
+.player .identity {
+  background:
+    radial-gradient(ellipse at 90% 0, #28668555, transparent 58%),
+    linear-gradient(130deg, #342359, #181c34 60%);
+  border-color: #584780;
+  padding-bottom: 12px;
+}
+.identity img {
+  width: 68px;
+  box-shadow: 0 0 26px #ac78ff55;
+}
+.identity .nickname {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nickname h1 {
+  font-size: clamp(21px, 4vw, 30px);
+  margin: 3px 0;
+  line-height: 1.1;
+}
+.identity button,
+.player .link {
+  min-height: 44px;
+}
+.identity button[aria-label] {
+  padding: 10px;
+  border: 1px solid #ffffff30;
+  border-radius: 15px;
+}
+.playerStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 17px 0;
+  background: #0a0d1d77;
+  padding: 14px 0;
+  border-radius: 18px;
+  text-align: center;
+}
+.playerStats div {
+  border-right: 1px solid #ffffff19;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.playerStats div:last-child {
+  border: none;
+}
+.playerStats svg {
+  display: inline-block;
+  vertical-align: middle;
+  width: 18px;
+  margin-right: 5px;
+  color: #78e6ff;
+}
+.playerStats div:nth-child(2) svg {
+  color: #ff9966;
+}
+.playerStats div:last-child svg,
+.highlights svg {
+  color: #ffcf70;
+}
+.playerStats span,
+.entries .meta {
+  display: block;
+  font-size: 13px;
+  color: #b5bed9;
+  font-weight: 400;
+}
+.identity .bar {
+  margin: 10px 0 4px;
+  color: #7bdafa;
+}
+.identity .link {
+  color: #d4c3ff;
+  font-size: 14px;
+}
+.highlights {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.highlights .row {
+  font-size: 14px;
+}
+.highlights b,
+.entries b {
+  color: #86e6fd;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.badges span {
+  border-radius: 20px;
+  padding: 6px 10px;
+  color: #ddcfff;
+  background: #342958;
+  font-size: 14px;
+}
+.entries summary {
+  display: grid;
+  grid-template-columns: 22px 1fr auto 16px;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 0;
+  font-size: 15px;
+}
+.entries details {
+  border-bottom: 1px solid #303751;
+  overflow-wrap: anywhere;
+}
+.entries details[open] svg {
+  transform: rotate(90deg);
+}
+.entries .hit {
+  color: #6eebc0;
+}
+.entries .miss {
+  color: #ffa7aa;
+}
+.entries .answer {
+  padding: 14px;
+  background: #1b2135;
+  border-radius: 14px;
+  margin-bottom: 10px;
+  line-height: 1.6;
+}
+.historyFilters {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.historyFilters label {
+  flex: 1;
+  min-width: 145px;
+  font-size: 14px;
+}
+.historyFilters input,
+.historyFilters select {
+  display: block;
+  width: 100%;
+  background: #171b2d;
+  color: white;
+  border: 1px solid #454763;
+  padding: 9px;
+  border-radius: 13px;
+  color-scheme: dark;
+  min-height: 45px;
+  margin-top: 6px;
+}
+@media (max-width: 600px) {
+  .highlights {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .player {
+    gap: 10px;
+  }
+  .identity img {
+    width: 51px;
+  }
+  .identity .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .playerStats svg {
+    display: block;
+    margin: 0 auto;
+  }
+  .playerStats span,
+  .entries .meta {
+    font-size: 12px;
+  }
+  .playerStats div,
+  .entries summary {
+    font-size: 14px;
+  }
+  .entries summary {
+    gap: 5px;
+  }
+  .player .row {
+    gap: 6px;
+  }
+  .historyFilters label {
+    min-width: 135px;
+  }
+}
+.player article > h3 {
+  margin: 0 0 4px;
+}
+.player .entries details {
+  padding: 0 6px;
+  margin: 0;
+  border-radius: 0;
+  border-width: 0 0 1px;
+  background: transparent;
+}
+.player .entries summary {
+  line-height: 1.35;
+}
+.player .entries .answer {
+  margin: 0 0 12px;
+}
+.player .historyFilters label {
+  min-width: min(150px, 100%);
+}
+.player .historyFilters label:has(select) {
+  min-width: min(195px, 100%);
+}
+@media (max-width: 400px) {
+  .player .historyFilters label {
+    min-width: 0;
+    width: calc(50% - 6px);
+    flex: auto;
+  }
+  .player .historyFilters label:has(select) {
+    width: 100%;
+  }
+  .player .historyFilters input {
+    font-size: 13px;
+    padding: 6px 2px;
+  }
+}

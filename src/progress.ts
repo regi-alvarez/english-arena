@@ -1,6 +1,8 @@
 import type { Topic } from "./interests.ts";
 import type { Question } from "./engine.ts";
 export type Attempt = {
+  at?: string;
+  modality?: string;
   exerciseId?: string;
   response?: string;
   source?: "diagnostic" | "exam" | "practice" | "arena";
@@ -56,26 +58,34 @@ export function stats(p: Progress) {
       10,
     ],
   ];
-  const groups = new Map<string, Attempt[]>();
-  for (const a of eligible) {
-    if (!groups.has(a.day)) groups.set(a.day, []);
-    groups.get(a.day)!.push(a);
-  }
   const correct = p.history.filter((a) => a.ok).length;
-  const rewarded = new Set<string>();
-  let xp = 0;
-  for (const a of eligible) {
-    if (!a.ok) continue;
-    const key = rewardKey(a);
-    if (!a.source || !rewarded.has(key)) xp += 10;
-    rewarded.add(key);
-  }
-  for (const g of groups.values())
-    xp +=
-      (g.length >= 5 ? 20 : 0) +
-      (g.filter((a) => a.ok).length >= 3 ? 15 : 0) +
-      (g.some((a) => ["Lectura", "Escucha"].includes(a.skill)) ? 10 : 0);
+  const xp = earnedXP(p.history).reduce((sum, x) => sum + x, 0);
   return { xp, level: 1 + Math.floor(xp / 200), streak, missions, correct };
+}
+// Preserve the historical XP rules and attach each mission to the attempt that earned it.
+export function earnedXP(history: Attempt[]) {
+  const rewarded = new Set<string>();
+  const days = new Map<
+    string,
+    { count: number; hits: number; read: boolean }
+  >();
+  return history.map((a) => {
+    if (a.source === "diagnostic" || a.source === "exam") return 0;
+    const day = days.get(a.day) ?? { count: 0, hits: 0, read: false };
+    days.set(a.day, day);
+    let xp = ++day.count === 5 ? 20 : 0;
+    if (!day.read && ["Lectura", "Escucha"].includes(a.skill)) {
+      day.read = true;
+      xp += 10;
+    }
+    if (a.ok) {
+      if (++day.hits === 3) xp += 15;
+      const key = rewardKey(a);
+      if (!a.source || !rewarded.has(key)) xp += 10;
+      rewarded.add(key);
+    }
+    return xp;
+  });
 }
 export function finish(
   p: Progress,

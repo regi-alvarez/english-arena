@@ -1,6 +1,6 @@
 import { Challenge, Standings } from "./Competition";
 import { lessonExample } from "./interests";
-import { Placement, Report } from "./Placement";
+import { Placement } from "./Placement";
 
 import { advancedNotes, notes } from "./bank";
 import { createRoot } from "react-dom/client";
@@ -13,10 +13,7 @@ import {
   CodeXml,
   ChartNoAxesCombined,
   ChevronRight,
-  Lock,
-  Crown,
   Users,
-  Medal,
   ArrowLeft,
   ChevronDown,
 } from "lucide-react";
@@ -25,14 +22,14 @@ import "@fontsource-variable/space-grotesk/index.css";
 import "./style.css";
 import { Academy } from "./Academy";
 import "./evolution.css";
-import { academy, lessons, type Unit } from "./content";
-import { stats, reviewFor } from "./progress";
+import { lessons, type Unit } from "./content";
+import { Player } from "./Player";
 import { Gate, Avatar, ProfileForm, type Account } from "./Account";
 import { useLearning } from "./useLearning";
 import { db, message } from "./cloud";
 import { Groups, Lab } from "./Community";
 import { Quiz, modes } from "./Quiz";
-import { Dashboard, Skills } from "./Dashboard";
+import { Dashboard } from "./Dashboard";
 
 const tabs = ["Inicio", "Academia", "Arena", "Developers", "Progreso"];
 function App({ account }: { account?: Account }) {
@@ -78,9 +75,6 @@ function App({ account }: { account?: Account }) {
       play(true);
     }
   }
-  const { level, correct, xp, streak } = stats(p);
-  const errors = p.history.filter((a) => !a.ok);
-  const review = reviewFor(p);
   return (
     <>
       <header>
@@ -128,7 +122,7 @@ function App({ account }: { account?: Account }) {
             {menu && (
               <div className="panel stack popover">
                 <strong>{player}</strong>
-                <button onClick={() => go(4)}>Mi progreso e historial</button>
+                <button onClick={() => go(4)}>Mi perfil</button>
                 {account ? (
                   <>
                     <button onClick={() => go(5)}>
@@ -181,7 +175,7 @@ function App({ account }: { account?: Account }) {
             Almacenamiento local no disponible. El progreso podría perderse.
           </p>
         )}
-        {page >= 5 && !account ? (
+        {page >= 5 && page <= 7 && !account ? (
           <article>
             Para acceder a esta sección hace falta configurar Supabase.
           </article>
@@ -351,78 +345,15 @@ function App({ account }: { account?: Account }) {
               <Standings revision={revision} />
             </div>
           </>
-        ) : page === 4 ? (
-          <>
-            <h1>
-              {player} · Nivel {level}
-            </h1>
-            <button className="primary my-4" onClick={() => placement(true)}>
-              Cambiar punto de partida
-            </button>
-            <p>
-              Academia · {academy.filter((u) => p.done.includes(u.id)).length}/
-              {academy.length} unidades acreditadas · Rango competitivo
-              pendiente
-            </p>
-            {account && <p>Objetivo · {account.profile.goal}</p>}
-            <Report p={p} />
-            <p>
-              {xp} XP · {streak} días de racha · {correct} aciertos ·{" "}
-              {errors.length} errores
-            </p>
-            <div className="cards">
-              <Skills p={p} />
-              <article className="wide stack">
-                <h3>
-                  <Medal />
-                  Logros
-                </h3>
-                {[
-                  "Primer acierto",
-                  "Primera unidad",
-                  "Racha de 3 días",
-                  "100 XP",
-                ].map((a, i) => (
-                  <div key={a} className="row">
-                    {a}
-                    {[correct, p.done.length, streak >= 3, xp >= 100][i] ? (
-                      <Crown color="gold" />
-                    ) : (
-                      <Lock />
-                    )}
-                  </div>
-                ))}
-                {review && (
-                  <button
-                    className="primary"
-                    onClick={() => learn(lessons[review.id])}
-                  >
-                    {review.label} · {lessons[review.id].title}
-                  </button>
-                )}
-              </article>
-            </div>
-            <article className="mt-6">
-              <h3>Historial de ejercicios</h3>
-              {!p.history.length && <p>Tus respuestas aparecerán acá.</p>}
-              {p.history
-                .slice()
-                .reverse()
-                .map((a, i) => (
-                  <details key={i}>
-                    <summary>
-                      {a.ok ? "✓" : "✗"} {a.day} · {lessons[a.id].title} ·{" "}
-                      {a.skill}
-                    </summary>
-                    {a.prompt} → {a.answer}
-                    {a.response !== undefined && (
-                      <p>Tu respuesta · {a.response}</p>
-                    )}
-                    <p>{a.why ?? lessons[a.id].rule}</p>
-                  </details>
-                ))}
-            </article>
-          </>
+        ) : page === 4 || page === 8 ? (
+          <Player
+            full={page === 8}
+            p={p}
+            profile={account?.profile}
+            go={go}
+            learn={learn}
+            change={() => placement(true)}
+          />
         ) : page === 1 ? (
           <Academy
             p={p}

@@ -136,6 +136,7 @@ export function Placement({ direct, p, save, close }: Props) {
                 id: q.id,
                 response,
                 skill,
+                at: new Date().toISOString(),
                 source: "diagnostic",
                 day: dateKey(),
                 ok,

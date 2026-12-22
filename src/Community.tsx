@@ -259,7 +259,7 @@ export function Lab({ profile }: Props) {
         <summary>Novedades de English Arena</summary>
         <p>
           v0.4.0 · Academia hasta B2, nuevos desafíos diarios y rankings reales.
-          Activá tu participación global desde Configuración de cuenta.
+          Podés ocultar tu perfil del ranking global en Configuración de cuenta.
         </p>
         <p>v0.2.0 · Diagnóstico y Academia flexible.</p>
         <p>v0.1.0 · Primeras unidades y Arena.</p>

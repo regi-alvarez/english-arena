@@ -8,7 +8,7 @@ test("las rutas de secciones y unidades conservan sus índices al recargar", () 
   const { rewrites } = JSON.parse(
     readFileSync(new URL("../vercel.json", import.meta.url), "utf8"),
   );
-  const routes = [0, 1, 2, 3, 4, 5, 6, 7].map((page) => ({
+  const routes = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((page) => ({
     page,
     id: undefined as number | undefined,
   }));

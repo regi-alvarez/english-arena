@@ -2,7 +2,7 @@
 
 English Arena ayuda a estudiantes de informática a convertir sesiones cortas en un hábito compartido. Una primera victoria consiste en presentarse en inglés y comprender instrucciones sencillas sin depender del orden de las opciones.
 
-La prioridad es la retención. Para evaluar futuras versiones interesa medir aciertos al volver días después, errores recurrentes y continuidad semanal. La participación global requiere consentimiento. Cada grupo compara a sus integrantes actuales. El modo local no envía telemetría. La versión conectada guarda respuestas privadas y comparte actividad positiva únicamente según las preferencias del usuario.
+La prioridad es la retención. Para evaluar futuras versiones interesa medir aciertos al volver días después, errores recurrentes y continuidad semanal. El registro informa la participación global automática y cada persona puede ocultarse en ajustes. Cada grupo compara a sus integrantes actuales. El modo local no envía telemetría. La versión conectada guarda respuestas privadas y comparte actividad positiva únicamente según las preferencias del usuario.
 
 ## Aprendizaje flexible
 

@@ -166,6 +166,13 @@ export function Login({
         <div>
           <h1>{titles[mode]}</h1>
           <p>{intro[mode]}</p>
+          {mode === 1 && (
+            <p className="caption">
+              Al crear tu perfil, aparecés en el ranking global con tu usuario,
+              avatar, nivel y puntuación. Podés ocultarte desde Configuración de
+              cuenta.
+            </p>
+          )}
         </div>
         {mode !== 3 && (
           <Field

@@ -99,7 +99,7 @@ export function Standings({
       ) : (
         <>
           {!data.rows.length && (
-            <p>El podio está libre. Sumate desde Configuración de cuenta.</p>
+            <p>Todavía no hay perfiles visibles en esta clasificación.</p>
           )}
           <div className="ladder">
             {data.rows.map((r) => (
@@ -121,7 +121,7 @@ export function Standings({
             Nivel del ranking según XP de práctica registrados desde v0.4.{" "}
             {team
               ? "Solo integrantes."
-              : "Participación voluntaria en Configuración de cuenta."}
+              : "Podés ocultarte en Configuración de cuenta."}
           </p>
           <details>
             <summary>Cómo se puntúa</summary>

@@ -23,9 +23,29 @@ test("PostgreSQL: aislamiento de usuarios, roles, comunidad y recompensas", asyn
  create table auth.users(id uuid primary key);insert into auth.users values('${a}'),('${b}');
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
  grant usage on schema auth to authenticated,anon;`);
-  for (const f of readdirSync("supabase/migrations").sort())
-    await run(readFileSync("supabase/migrations/" + f, "utf8"));
+  for (const f of readdirSync("supabase/migrations").sort()) {
+    const sql = readFileSync("supabase/migrations/" + f, "utf8");
+    if (f.endsWith("_profile.sql")) {
+      const c = "30000000-0000-4000-8000-000000000003";
+      await run(
+        `insert into auth.users values ('${c}');insert into public.profiles(id,username,display_name) values ('${c}','older','Privado')`,
+      );
+      const d = "40000000-0000-4000-8000-000000000004";
+      await run(
+        `insert into auth.users values ('${d}');insert into public.profiles(id,username,display_name) values ('${d}','hidden','Oculto')`,
+      );
+      await run(
+        sql.replace("any(array[]::text[])", "any(array['hidden']::text[])"),
+      );
+      await as(d);
+      assert.equal((await call("my_activity()")).position, null);
+      await as(c);
+      assert.equal((await call("standings()")).rows[0].name, "older");
+      await run("update public.profiles set global_board=false; reset role");
+    } else await run(sql);
+  }
   await run("set role anon");
+  await assert.rejects(call("my_activity()"), /permission denied/);
   await assert.rejects(run("select public.lab_feed()"), /permission denied/);
   await run("reset role");
   const exposed = await row(
@@ -36,6 +56,17 @@ test("PostgreSQL: aislamiento de usuarios, roles, comunidad y recompensas", asyn
   await run(
     "insert into public.profiles(username,display_name) values('alpha','A')",
   );
+  const first = (await call("standings()")).rows;
+  assert.equal(first.length, 1);
+  assert.deepEqual(first[0], {
+    name: "alpha",
+    avatar: 0,
+    score: 0,
+    lvl: 1,
+    pos: 1,
+    me: true,
+  });
+  assert.equal((await call("my_activity()")).position, 1);
   const payload = `'{"history":[{"day":"2026-09-01"}],"done":[],"records":{},"welcome":3,"interests":["Música"]}','{}'`;
   assert.equal(await call(`save_learning('${a}',0,${payload},true)`), 1);
   assert.deepEqual(
@@ -141,11 +172,18 @@ test("PostgreSQL: aislamiento de usuarios, roles, comunidad y recompensas", asyn
     run("select * from ea_private.prompts"),
     /permission denied/,
   );
+  assert.equal((await call("standings()")).rows.length, 2);
+  await as(b);
+  await run("update public.profiles set global_board=false");
+  assert.equal((await call("my_activity()")).position, null);
+  await as(a);
+  await run("update public.profiles set global_board=false");
   assert.deepEqual((await call("standings()")).rows, []);
   await run("update public.profiles set global_board=true,share_global=true");
   assert.equal((await call("standings()")).rows.length, 1);
   const challenge = await call("daily_round()");
   assert.equal(challenge.solution, null);
+  assert.deepEqual((await call("my_activity()")).rounds, []);
   assert.equal(challenge.why, null);
   await assert.rejects(
     call("daily_round('bad',current_date-1)"),
@@ -166,8 +204,10 @@ test("PostgreSQL: aislamiento de usuarios, roles, comunidad y recompensas", asyn
   );
   assert.equal((await call(`daily_round('bad','${challenge.day}')`)).total, 10);
   assert.equal((await call("daily_round()")).solution, solution);
+  assert.equal((await call("my_activity()")).rounds[0].points, 10);
   await as(b);
   await assert.rejects(call(`standings('${g.id}')`), /forbidden/);
+  assert.deepEqual((await call("my_activity()")).rounds, []);
   assert.equal((await call("daily_round()")).prompt, challenge.prompt);
   assert.equal((await call("daily_round()")).solution, null);
   assert.equal((await call(`daily_round('bad','${challenge.day}')`)).points, 0);

@@ -19,6 +19,7 @@ En un proyecto vacío, abrí **SQL Editor → New query**. Ejecutá cada archivo
 3. [Community Lab](../supabase/migrations/202609010003_lab.sql)
 4. [Desafío diario](../supabase/migrations/202609010004_challenge.sql)
 5. [Academia, actividad y clasificación](../supabase/migrations/202609010005_evolution.sql)
+6. [Perfil e historial](../supabase/migrations/202609010006_profile.sql)
 
 En una base ya utilizada revisá colisiones de nombres y hacé una copia de seguridad antes de aplicar cambios. Las migraciones asumen el esquema auth administrado por Supabase. El contexto de prueba de tests/security.test.ts es exclusivo de PostgreSQL local.
 
@@ -101,5 +102,25 @@ select tablename,rowsecurity from pg_tables where schemaname='ea_private'
 and tablename in ('prompts','calendar','daily_attempts','practice','catalog');
 ```
 
-5. En Vercel configurá las dos variables de la sección 3 solo para Preview con el proyecto de prueba. Añadí la URL de retorno exacta en Auth. Compilá desde la rama de revisión con Node 24, npm ci, npm run build y dist. Seguí [la prueba con dos cuentas](VALIDATION.md). La sesión de SQL Editor como propietario no reemplaza esta prueba.
-6. Solo con aprobación, respaldá la base de producción, verificá el esquema, aplicá 005 en producción y publicá el commit revisado mediante main. Confirmá el estado Ready y las rutas de producción. Si hay un fallo, conservá los datos y corregí hacia adelante. No borres tablas para revertir.
+5. Completá también la migración de perfil 006 descrita abajo. En Vercel configurá las dos variables de la sección 3 solo para Preview con el proyecto de prueba. Añadí la URL de retorno exacta en Auth. Compilá desde la rama de revisión con Node 24, npm ci, npm run build y dist. Seguí [la prueba con dos cuentas](VALIDATION.md). La sesión de SQL Editor como propietario no reemplaza esta prueba.
+6. Solo con aprobación, respaldá la base de producción, verificá el esquema, aplicá las migraciones pendientes en orden en producción y publicá el commit revisado mediante main. Confirmá el estado Ready y las rutas de producción. Si hay un fallo, conservá los datos y corregí hacia adelante. No borres tablas para revertir.
+
+## Perfil e historial en v0.4.0
+
+Si ya corriste 005, aplicá únicamente [202609010006_profile.sql](../supabase/migrations/202609010006_profile.sql). No cambian las variables de Vercel. Verificá primero la base en un entorno de prueba y guardá un respaldo antes de producción.
+
+1. En SQL Editor ejecutá la consulta siguiente. La primera columna debe tener valor y la segunda debe ser NULL. Si la segunda ya tiene valor, no repitas la migración.
+
+```sql
+select to_regprocedure('public.standings(uuid,text,text)') as ranking,
+       to_regprocedure('public.my_activity()') as historial;
+```
+
+2. Antes de ejecutar el archivo revisá las solicitudes previas de exclusión. Antes de 006 el valor false no distinguía una decisión de ocultarse del valor inicial. Se incorporan los perfiles sin evidencia de exclusión. Si hay solicitudes documentadas, en la copia que vas a ejecutar reemplazá el array vacío de la expresión any(array[]::text[]) por los usuarios correspondientes en minúsculas y sin arroba, por ejemplo any(array['ana','juan']::text[]). Conservá esa lista fuera de Git. La migración no puede reconstruir decisiones que nunca se registraron.
+3. En una consulta nueva ejecutá el archivo completo una vez. La transacción cambia el valor inicial, actualiza la visibilidad heredada, conserva el historial y agrega una marca de tiempo para los próximos intentos oficiales. No cambia los permisos de los grupos ni las opciones de actividad compartida.
+4. Confirmá que la consulta devuelva true y false. En Preview probá el registro, la exclusión y los filtros con dos cuentas antes de integrar el cliente a main.
+
+```sql
+select has_function_privilege('authenticated','public.my_activity()','execute') as usuario,
+       has_function_privilege('anon','public.my_activity()','execute') as anonimo;
+```

@@ -4,8 +4,9 @@
 
 - Academia jerárquica con cinco niveles, diez módulos, 31 unidades nuevas, cinco integradores y reanudación de prácticas. Se preservan las rutas anteriores.
 - Reemplazo del ejercicio aritmético aleatorio por una ronda de inglés común por fecha UTC. Se corrigieron el campo comprimido, el tratamiento de envíos vencidos y la repetición después del intento oficial.
-- Se retiraron nombres y puntajes inventados. Hay tableros de grupo y global, filtros, participación global voluntaria y actividad configurable.
-- Requiere 202609010005_evolution.sql sobre v0.3.0. No se migran XP personales al ranking competitivo.
+- Se retiraron nombres y puntajes inventados. Hay tableros de grupo y global, filtros, participación global automática con opción de ocultarse y actividad configurable.
+- Perfil compacto con posición global semanal, últimas tres actividades e historial independiente con filtros y carga progresiva. Las clasificaciones muestran el usuario en lugar del nombre visible.
+- Requiere 005 y 006 sobre v0.3.0. En instalaciones con 005 aplicá solo 006. No se migran XP personales al ranking competitivo.
 
 ## Rediseño de acceso y bienvenida
 
