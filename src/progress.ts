@@ -1,5 +1,7 @@
 import type { Topic } from "./interests.ts";
+import type { Question } from "./engine.ts";
 export type Attempt = {
+  exerciseId?: string;
   response?: string;
   source?: "diagnostic" | "exam" | "practice" | "arena";
   why?: string;
@@ -11,6 +13,10 @@ export type Attempt = {
   answer: string;
 };
 export type Progress = {
+  lastUnit?: number;
+  completed?: number[];
+  accredited?: number[];
+  resume?: { id: number; deck: Question[]; index: number; score: number };
   interests?: Topic[];
   welcome?: 1 | 2 | 3 | 4;
   diagnostic?: { sequence: number[]; answers: Attempt[] };

@@ -16,7 +16,7 @@ test("Las cuentas anteriores conservan el contenido base y los temas rotan segú
 });
 test("Las traducciones temáticas tienen una solución y distractores distintos", () => {
   const cards = interestCards({ ...initial, interests: [...topics] });
-  assert.equal(new Set(cards.map((q) => q.prompt)).size, 36);
+  assert.equal(new Set(cards.map((q) => q.prompt)).size, 48);
   for (const q of cards) {
     assert.equal(new Set(q.options).size, 3);
     assert.equal(q.options.filter((o) => o === q.answer).length, 1);

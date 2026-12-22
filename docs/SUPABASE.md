@@ -1,4 +1,4 @@
-# English Arena v0.3.0 · Activación de cuentas
+# English Arena v0.4.0 · Activación de cuentas
 
 La aplicación se sirve desde Vercel. Supabase aloja Auth y PostgreSQL. La configuración se realiza una vez por entorno. Si faltan ambas variables, la aplicación sigue en modo local y las funciones compartidas quedan desactivadas.
 
@@ -18,6 +18,7 @@ En un proyecto vacío, abrí **SQL Editor → New query**. Ejecutá cada archivo
 2. [Grupos](../supabase/migrations/202609010002_groups.sql)
 3. [Community Lab](../supabase/migrations/202609010003_lab.sql)
 4. [Desafío diario](../supabase/migrations/202609010004_challenge.sql)
+5. [Academia, actividad y clasificación](../supabase/migrations/202609010005_evolution.sql)
 
 En una base ya utilizada revisá colisiones de nombres y hacé una copia de seguridad antes de aplicar cambios. Las migraciones asumen el esquema auth administrado por Supabase. El contexto de prueba de tests/security.test.ts es exclusivo de PostgreSQL local.
 
@@ -49,7 +50,7 @@ En **Connect** o **Project Settings → API Keys**, copiá la URL del proyecto y
 
 Nunca uses una clave secreta, service_role, contraseña de PostgreSQL o token personal. Estas variables se incorporan al JavaScript en la compilación. Para desarrollo copiá .env.example a .env.local, completá las dos variables y reiniciá Vite. No compartas cuentas de producción con previews que ejecuten código sin revisar.
 
-Primero probá en Preview desde develop, idealmente con un proyecto de prueba aislado. Usá Node 24, preset Vite, instalación npm ci, build npm run build y salida dist. Tras validar, configurá las variables en Production e integrá el commit aprobado en main. Redeploy es necesario si cambian las variables. No hace falta modificar el dominio existente. En caso de incidente restaurá la versión estable anterior en Vercel. Esa versión usa su almacenamiento local y no sincroniza datos nuevos con PostgreSQL. No borres las tablas al revertir el frontend.
+Primero probá en Preview desde develop, idealmente con un proyecto de prueba aislado. Usá Node 24, preset Vite, instalación npm ci, build npm run build y salida dist. Tras validar, configurá las variables en Production e integrá el commit aprobado en main. Redeploy es necesario si cambian las variables. No hace falta modificar el dominio existente. En caso de incidente restaurá la versión estable anterior en Vercel. El frontend v0.3.0 conserva el acceso a cuentas, pero su RPC antigua de desafío queda bloqueada tras la migración 005. No borres las tablas al revertir el frontend.
 
 ## 4. Validación alojada con dos cuentas
 
@@ -62,9 +63,43 @@ Primero probá en Preview desde develop, idealmente con un proyecto de prueba ai
 
 ## Validar la bienvenida en Preview
 
-Con el esquema de v0.3.0 no hace falta ejecutar más SQL. Usá una URL de retorno permitida para el entorno de prueba y activá Confirm email para comprobar el flujo con verificación.
+Una vez aplicada la migración 005, la bienvenida no requiere SQL adicional. Usá una URL de retorno permitida para el entorno de prueba y activá Confirm email para comprobar el flujo con verificación.
 
 1. Registrá una dirección nueva y abrí el enlace recibido. Elegí avatar y usuario. Volvé atrás desde intereses y comprobá que se mantengan ambos.
 2. Elegí un tema, avanzá y recargá. Verificá el paso de objetivos también en otro dispositivo. Probá Omitir y elegí el diagnóstico. Avanzá una pregunta, esperá el guardado y recargá. Comprobá que solo al finalizar se sumen las respuestas al historial.
 3. Cambiá los intereses en /cuenta y revisá los ejemplos en /academia/1 y las traducciones de Desafío individual. Con otra cuenta probá empezar desde cero o elegir una unidad.
 4. Cerrá sesión, pedí recuperar el acceso y abrí el correo más reciente. Guardá una contraseña diferente, cerrá sesión y comprobá el ingreso con la contraseña nueva. Confirmá que el perfil y el historial sigan disponibles.
+
+## Actualizar desde v0.3.0
+
+Usá primero un entorno aislado. Estos pasos no se han ejecutado en tu instancia alojada. La versión 005 mantiene los intentos existentes y revoca el acceso a la RPC antigua para que no se pueda elegir la prueba más fácil. Coordiná la migración con el cambio de frontend. Mientras se usa v0.3 con el esquema nuevo, el desafío anterior deja de estar disponible. No reactives el procedimiento antiguo.
+
+1. Confirmá el proyecto y la rama en Supabase. Guardá una copia de seguridad. En Data API mantené public expuesto, ea_private privado y las concesiones automáticas deshabilitadas. Mantené RLS automático habilitado. En SQL Editor, como postgres, ejecutá esta comprobación.
+
+```sql
+select to_regprocedure('public.daily_challenge(integer,date)') as anterior,
+       to_regprocedure('public.save_learning(uuid,bigint,jsonb,jsonb,boolean)') as progreso,
+       to_regclass('ea_private.daily_attempts') as intentos,
+       to_regprocedure('public.daily_round(text,date)') as nueva;
+```
+
+2. Las tres primeras columnas deben tener valor y la última debe estar vacía. Si ya existe daily_round, verificá el estado antes de repetir la migración. Si falta un objeto, compará con las migraciones originales. No reinicialices la base.
+3. Abrí **SQL Editor → New query**. Cargá solo [202609010005_evolution.sql](../supabase/migrations/202609010005_evolution.sql) completo, desde begin hasta commit, y pulsá **Run** una vez. No ejecutes las cuatro migraciones anteriores sobre la instalación existente. Si el portapapeles corta el contenido, usá la terminal de una máquina de confianza con PostgreSQL instalado. En Supabase → Connect elegí Session pooler y reemplazá host y usuario por los que figuran ahí. Desde la raíz del repositorio ejecutá el comando siguiente. La contraseña se ingresa en el prompt local y nunca en Vercel.
+
+```sh
+psql "host=HOST_DEL_POOLER port=5432 dbname=postgres user=USUARIO_DEL_POOLER sslmode=require" -W -v ON_ERROR_STOP=1 -f supabase/migrations/202609010005_evolution.sql
+```
+
+4. Comprobá privilegios. Los resultados esperados son true, true, false y false. Las cinco filas de la segunda consulta deben tener RLS activo.
+
+```sql
+select has_function_privilege('authenticated','public.daily_round(text,date)','execute'),
+       has_function_privilege('authenticated','public.standings(uuid,text,text)','execute'),
+       has_function_privilege('anon','public.daily_round(text,date)','execute'),
+       has_function_privilege('authenticated','public.daily_challenge(integer,date)','execute');
+select tablename,rowsecurity from pg_tables where schemaname='ea_private'
+and tablename in ('prompts','calendar','daily_attempts','practice','catalog');
+```
+
+5. En Vercel configurá las dos variables de la sección 3 solo para Preview con el proyecto de prueba. Añadí la URL de retorno exacta en Auth. Compilá desde la rama de revisión con Node 24, npm ci, npm run build y dist. Seguí [la prueba con dos cuentas](VALIDATION.md). La sesión de SQL Editor como propietario no reemplaza esta prueba.
+6. Solo con aprobación, respaldá la base de producción, verificá el esquema, aplicá 005 en producción y publicá el commit revisado mediante main. Confirmá el estado Ready y las rutas de producción. Si hay un fallo, conservá los datos y corregí hacia adelante. No borres tablas para revertir.

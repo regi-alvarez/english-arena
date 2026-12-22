@@ -11,7 +11,9 @@ const paths = [
 
 export function routePath(page: number, id?: number) {
   if (id === undefined) return paths[page];
-  return id < 9 ? "/academia/" + (id + 1) : "/developers/" + (id - 8);
+  return id < 9 || id >= 16
+    ? "/academia/" + (id + 1)
+    : "/developers/" + (id - 8);
 }
 
 export function parseRoute(path: string) {
@@ -21,10 +23,11 @@ export function parseRoute(path: string) {
   if (
     parts.length === 3 &&
     (page === 1 || page === 3) &&
-    /^[1-9]$/.test(parts[2])
+    /^[1-9]\d?$/.test(parts[2])
   ) {
     const n = Number(parts[2]);
-    if (page === 1 || n <= 7) return { page, id: page === 1 ? n - 1 : n + 8 };
+    if (page === 1 ? n <= 9 || (n >= 17 && n <= 47) : n <= 7)
+      return { page, id: page === 1 ? n - 1 : n + 8 };
   }
   return { page: 0, id: undefined };
 }

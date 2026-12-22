@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   Target,
-  Trophy,
   ChartNoAxesColumn,
   BookOpen,
   Crosshair,
@@ -16,7 +15,7 @@ import {
   Braces,
 } from "lucide-react";
 import { stats, type Progress } from "./progress";
-import { lessons } from "./content";
+import { academy, lessons } from "./content";
 import { Landscape } from "./Landscape";
 export function Bar({ percent }: { percent: number }) {
   return (
@@ -25,37 +24,7 @@ export function Bar({ percent }: { percent: number }) {
     </div>
   );
 }
-export function Ranking() {
-  return (
-    <article>
-      <h3>
-        <Trophy color="#ffca57" />
-        Ranking semanal <small>Demo</small>
-      </h3>
-      {["Nova", "Byte", "Pixel", "Echo", "Neo"].map((name, i) => (
-        <div className="rank" key={name}>
-          <b style={{ color: ["#ffcf58", "#c6d6ee", "#ff996b"][i] }}>{i + 1}</b>
-          <span
-            style={{
-              background: [
-                "#713adb",
-                "#176d9c",
-                "#bf506d",
-                "#21817a",
-                "#4455ad",
-              ][i],
-            }}
-          >
-            {name[0]}
-          </span>
-          {name}
-          <strong>{[940, 820, 765, 640, 520][i]} XP</strong>
-        </div>
-      ))}
-      <p className="caption">Clasificación simulada con jugadores ficticios.</p>
-    </article>
-  );
-}
+import { Standings } from "./Competition";
 import { skills } from "./bank";
 import { recommended, evidence } from "./assessment";
 export function Skills({ p }: { p: Progress }) {
@@ -117,8 +86,8 @@ export function Dashboard({
   player: string;
 }) {
   const { missions, level, streak, xp } = stats(p);
-  const count = p.done.filter((n) => n < 9).length;
-  const unit = lessons[recommended(p)];
+  const count = academy.filter((u) => p.done.includes(u.id)).length;
+  const unit = lessons[p.resume?.id ?? recommended(p)];
   return (
     <>
       <div className="row welcome">
@@ -150,7 +119,9 @@ export function Dashboard({
         <div className="copy">
           <div className="eyebrow">
             <BookOpen size={17} /> ACADEMIA <i /> {unit.level} · UNIDAD{" "}
-            {String(unit.id + 1).padStart(2, "0")}
+            {String(
+              academy.filter((u) => u.level === unit.level).indexOf(unit) + 1,
+            ).padStart(2, "0")}
           </div>
           <h2>{unit.title}</h2>
           <div className="flex items-center gap-3 mb-6">
@@ -165,8 +136,8 @@ export function Dashboard({
             <ArrowRight size={19} />
           </button>
           <div className="course">
-            <Bar percent={(100 * count) / 9} />
-            {count} de 9 unidades
+            <Bar percent={(100 * count) / academy.length} />
+            {count} de {academy.length} unidades
           </div>
         </div>
       </section>
@@ -205,7 +176,7 @@ export function Dashboard({
           </p>
         </article>
         <Skills p={p} />
-        <Ranking />
+        <Standings />
       </div>
     </>
   );

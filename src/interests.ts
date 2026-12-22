@@ -7,6 +7,8 @@ export const topics = [
   "Viajes",
   "Deportes",
   "Cine",
+  "Ciencia",
+  "Cultura general",
 ] as const;
 export type Topic = (typeof topics)[number];
 export const goals = [
@@ -26,6 +28,20 @@ type Context = {
   command: Pair;
 };
 const contexts: Record<Topic, Context> = {
+  Ciencia: {
+    thing: ["a microscope", "un microscopio"],
+    routine: ["run tests", "Hago pruebas"],
+    she: ["runs tests", "hace pruebas"],
+    question: ["run tests", "Hacés pruebas"],
+    command: ["lab report", "el informe del laboratorio"],
+  },
+  "Cultura general": {
+    thing: ["a book", "un libro"],
+    routine: ["read about history", "Leo sobre historia"],
+    she: ["reads about history", "lee sobre historia"],
+    question: ["read about history", "Leés sobre historia"],
+    command: ["encyclopedia", "la enciclopedia"],
+  },
   Videojuegos: {
     thing: ["a controller", "un control"],
     routine: ["play online", "Juego en línea"],
@@ -88,11 +104,24 @@ export function example(topic: Topic, id: number): Pair {
     ["Do you " + question[0] + "?", "¿" + question[1] + "?"],
     ["Open the " + command[0], "Abrí " + command[1]],
   ];
-  return pairs[id];
+  if (id < 9) return pairs[id];
+  if (id <= 22) return pairs[id === 16 ? 4 : id === 17 ? 8 : 6];
+  const [resource, recurso] = command;
+  if (id <= 30)
+    return ["I opened the " + resource + " yesterday", "Ayer abrí " + recurso];
+  if (id <= 38)
+    return [
+      "If you open the " + resource + ", I will explain",
+      "Si abrís " + recurso + ", te explicaré",
+    ];
+  return [
+    "Had I opened the " + resource + ", I would have noticed",
+    "Si hubiera abierto " + recurso + ", me habría dado cuenta",
+  ];
 }
 export function lessonExample(p: Progress, id: number) {
   const selected = topics.filter((t) => p.interests?.includes(t));
-  if (!selected.length || id >= 9) return;
+  if (!selected.length || (id >= 9 && id < 16)) return;
   const rounds = Math.floor(p.history.filter((a) => a.id === id).length / 10);
   const topic = selected[(id + rounds) % selected.length];
   const [en, es] = example(topic, id);
@@ -100,8 +129,13 @@ export function lessonExample(p: Progress, id: number) {
 }
 export function interestCards(p: Progress): Question[] {
   const selected = topics.filter((t) => p.interests?.includes(t));
+  const focus = p.resume?.id ?? p.lastUnit ?? p.selected ?? p.start ?? 0;
+  const ids =
+    focus >= 23
+      ? [focus >= 39 ? 39 : focus >= 31 ? 32 : 23, 6, 7, 8]
+      : [0, 4, 5, 6, 7, 8];
   const cards = selected.flatMap((t) =>
-    [0, 4, 5, 6, 7, 8].map((id) => {
+    ids.map((id) => {
       const [prompt, answer] = example(t, id);
       const alternatives = shuffle(topics.filter((x) => x !== t))
         .slice(0, 2)

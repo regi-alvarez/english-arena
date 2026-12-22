@@ -12,7 +12,8 @@ test("las rutas de secciones y unidades conservan sus índices al recargar", () 
     page,
     id: undefined as number | undefined,
   }));
-  for (const { id } of lessons) routes.push({ page: id < 9 ? 1 : 3, id });
+  for (const { id } of lessons)
+    routes.push({ page: id < 9 || id >= 16 ? 1 : 3, id });
   for (const route of routes) {
     const path = routePath(route.page, route.id);
     assert.deepEqual(parseRoute(path), route);

@@ -1,3 +1,4 @@
+import { additions } from "./curriculum.ts";
 type Pair = [string, string];
 type Lesson = [
   string,
@@ -188,7 +189,7 @@ const data: Lesson[] = [
     "Crear una rama",
   ],
 ];
-export const lessons = data.map(
+const original = data.map(
   ([title, rule, a, b, c, prompt, answer, x, y], id) => ({
     id,
     title,
@@ -200,4 +201,8 @@ export const lessons = data.map(
     level: id < 6 ? "A0" : id < 9 ? "A1" : "DEV",
   }),
 );
+export const lessons = [...original, ...additions];
+export const academy = lessons
+  .filter((u) => u.level !== "DEV")
+  .sort((a, b) => a.level.localeCompare(b.level));
 export type Unit = (typeof lessons)[number];

@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## English Arena v0.4.0 — Academy & Community Evolution
+
+- Academia jerárquica con cinco niveles, diez módulos, 31 unidades nuevas, cinco integradores y reanudación de prácticas. Se preservan las rutas anteriores.
+- Reemplazo del ejercicio aritmético aleatorio por una ronda de inglés común por fecha UTC. Se corrigieron el campo comprimido, el tratamiento de envíos vencidos y la repetición después del intento oficial.
+- Se retiraron nombres y puntajes inventados. Hay tableros de grupo y global, filtros, participación global voluntaria y actividad configurable.
+- Requiere 202609010005_evolution.sql sobre v0.3.0. No se migran XP personales al ranking competitivo.
+
 ## Rediseño de acceso y bienvenida
 
 - Acceso, alta y recuperación con ilustración original, campos accesibles, controles de contraseña y avisos de carga y error.

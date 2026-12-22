@@ -10,6 +10,8 @@ import {
   Plane,
   Activity,
   Film,
+  FlaskConical,
+  Globe,
   Check,
   ScanLine,
   BookOpen,
@@ -20,7 +22,7 @@ import { Action, Avatars, Field, Modal, Notice } from "./controls";
 import { db, message, persist, type Profile, type CloudState } from "./cloud";
 import { goals, topics, type Topic } from "./interests";
 import { initial, type Progress } from "./progress";
-import { lessons } from "./content";
+import { academy } from "./content";
 import { routeOrder } from "./assessment";
 import { shuffle } from "./engine";
 
@@ -55,7 +57,16 @@ function Picks<T extends string>({
     <div className="picks">
       {items.map((name, i) => {
         const on = value.includes(name);
-        const Icon = [Gamepad2, Code2, Music, Plane, Activity, Film][i];
+        const Icon = [
+          Gamepad2,
+          Code2,
+          Music,
+          Plane,
+          Activity,
+          Film,
+          FlaskConical,
+          Globe,
+        ][i];
         return (
           <button
             key={name}
@@ -117,6 +128,9 @@ export function ProfileForm({
         avatar,
         ...(!first
           ? {
+              global_board: fields.has("global"),
+              share_team: fields.has("teamActivity"),
+              share_global: fields.has("publicActivity"),
               share_activity: fields.has("share"),
               goal: String(fields.get("goal")).trim() || "Inglés profesional",
             }
@@ -192,6 +206,31 @@ export function ProfileForm({
               defaultChecked={profile.share_activity}
             />{" "}
             Mostrar mi última fecha de práctica en mis grupos
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              name="teamActivity"
+              defaultChecked={profile.share_team}
+            />{" "}
+            Compartir logros y actividad en mis grupos
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              name="global"
+              defaultChecked={profile.global_board}
+            />{" "}
+            Participar en el ranking global con mi nombre visible, avatar y
+            puntuaciones
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              name="publicActivity"
+              defaultChecked={profile.share_global}
+            />{" "}
+            Compartir actividad en el ranking global si participo
           </label>
           <button type="button" className="link" onClick={() => open(true)}>
             Datos de la cuenta y privacidad
@@ -322,7 +361,7 @@ export function Welcome({
                 value={unit}
                 onChange={(e) => choose(Number(e.target.value))}
               >
-                {lessons.slice(0, 9).map((u) => (
+                {academy.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.level} · {u.title}
                   </option>
@@ -347,7 +386,7 @@ export function Welcome({
             {[
               {
                 title: "Evaluar mi nivel",
-                detail: "27 preguntas · 10–15 min",
+                detail: "A0–A1 · 27 preguntas · 10–15 min",
                 icon: ScanLine,
                 action: () =>
                   advance({
@@ -377,7 +416,7 @@ export function Welcome({
               },
               {
                 title: "Elegir una unidad",
-                detail: "Explorá los temas de A0 y A1",
+                detail: "Explorá los temas de A0 a B2",
                 icon: Compass,
                 action: () => show(true),
               },

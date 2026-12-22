@@ -30,6 +30,9 @@ export type Profile = {
   display_name: string;
   avatar: number;
   goal: string;
+  share_team: boolean;
+  global_board: boolean;
+  share_global: boolean;
   share_activity: boolean;
   registered_at: string;
 };
@@ -49,6 +52,10 @@ export function message(err: unknown) {
     return "Elegí una contraseña distinta de la anterior.";
   if (error?.code === "weak_password")
     return "Probá una contraseña más larga con letras, números y símbolos.";
+  if (detail.includes("invalid_round"))
+    return "El desafío cambió o la respuesta está vacía. Volvé a consultar.";
+  if (error?.code === "PGRST202")
+    return "Función no disponible. Revisá la migración de Supabase v0.4.";
   if (detail.includes("revision_conflict"))
     return "Hay cambios en otro dispositivo. Recargá para recuperar la versión guardada.";
   if (error?.code === "23505") return "Ese nombre o registro ya existe.";

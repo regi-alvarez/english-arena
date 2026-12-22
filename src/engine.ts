@@ -10,8 +10,53 @@ export function shuffle<T>(items: T[]) {
 export const normalize = (s: string) =>
   s
     .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(
+      /\b(i'm|you're|we're|they're|he's|she's|it's|i've|we've|they've|isn't|aren't|wasn't|weren't|don't|doesn't|didn't|can't|cannot|won't|i'll|we'll|couldn't|shouldn't|wouldn't|hasn't|haven't|hadn't|colour|colours|favourite|centre|travelling|travelled|cancelled|organise)\b/g,
+      (v) =>
+        (
+          ({
+            "i'm": "i am",
+            "you're": "you are",
+            "we're": "we are",
+            "they're": "they are",
+            "he's": "he is",
+            "she's": "she is",
+            "it's": "it is",
+            "i've": "i have",
+            "we've": "we have",
+            "they've": "they have",
+            "isn't": "is not",
+            "aren't": "are not",
+            "wasn't": "was not",
+            "weren't": "were not",
+            "don't": "do not",
+            "doesn't": "does not",
+            "didn't": "did not",
+            "can't": "can not",
+            cannot: "can not",
+            "won't": "will not",
+            "i'll": "i will",
+            "we'll": "we will",
+            "couldn't": "could not",
+            "shouldn't": "should not",
+            "wouldn't": "would not",
+            "hasn't": "has not",
+            "haven't": "have not",
+            "hadn't": "had not",
+            colour: "color",
+            colours: "colors",
+            favourite: "favorite",
+            centre: "center",
+            travelling: "traveling",
+            travelled: "traveled",
+            cancelled: "canceled",
+            organise: "organize",
+          }) as Record<string, string>
+        )[v],
+    )
     .normalize("NFD")
-    .replace(/[\u0300-\u036f.,?!¿¡]/g, "")
+    .replace(/[\u0300-\u036f.,?!¿¡:;“”"…]/g, "")
     .trim()
     .replace(/\s+/g, " ");
 export function questions(u: Unit) {

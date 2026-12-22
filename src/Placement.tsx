@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { BookOpen, Compass, ScanLine, ArrowRight } from "lucide-react";
-import { lessons } from "./content";
+import { academy, lessons } from "./content";
 import {
   diagnose,
   diagnosticItem,
@@ -14,7 +14,12 @@ import { dateKey, type Attempt, type Progress } from "./progress";
 import { Exercise } from "./Quiz";
 import { Bar } from "./Dashboard";
 
-type Props = { p: Progress; save: (p: Progress) => void; close: () => void };
+type Props = {
+  direct?: boolean;
+  p: Progress;
+  save: (p: Progress) => void;
+  close: () => void;
+};
 export function Report({ p }: { p: Progress }) {
   if (!p.report) return null;
   const report = p.report;
@@ -66,8 +71,8 @@ export function Report({ p }: { p: Progress }) {
     </article>
   );
 }
-export function Placement({ p, save, close }: Props) {
-  const [step, set] = useState(p.diagnostic ? "test" : "choose");
+export function Placement({ direct, p, save, close }: Props) {
+  const [step, set] = useState(p.diagnostic || direct ? "test" : "choose");
   const [answers, record] = useState<Attempt[]>(p.diagnostic?.answers ?? []);
   const [sequence] = useState(
     () =>
@@ -83,7 +88,14 @@ export function Placement({ p, save, close }: Props) {
     diagnosticItem(sequence[index], answers),
   );
   function start(start: number) {
-    save({ ...p, diagnostic: undefined, start, selected: start });
+    save({
+      ...p,
+      resume: undefined,
+      lastUnit: undefined,
+      diagnostic: undefined,
+      start,
+      selected: start,
+    });
     close();
   }
   if (step === "report")
@@ -196,9 +208,9 @@ export function Placement({ p, save, close }: Props) {
             value={id}
             onChange={(e) => choose(Number(e.target.value))}
           >
-            {lessons.slice(0, 9).map((u) => (
+            {academy.map((u) => (
               <option key={u.id} value={u.id}>
-                {u.title}
+                {u.level} · {u.title}
               </option>
             ))}
           </select>

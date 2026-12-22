@@ -21,3 +21,9 @@
 - Nunca incluyas claves privadas en Vite. Solo se admiten la URL del proyecto y una clave publicable. Conservá el aislamiento por cuenta y la importación voluntaria al iniciar un perfil vacío.
 - npm test incluye PostgreSQL local con PGlite y un contexto Auth de prueba. Documentá por separado lo validado contra Supabase alojado.
 - Probá la bienvenida con perfil nuevo y progreso previo. Verificá reanudación, omisión, teclado y movimiento reducido. Conservá la privacidad de intereses y borradores y mantené la personalización fuera de la competencia.
+
+## Desde v0.4.0
+
+- No reasignes los IDs 0–46. Los talleres permanecen en 9–15. Verificá la correspondencia con el catálogo SQL usando npm test. Mantené scripts/catalog.mjs sincronizado y versioná los cambios en nuevas migraciones.
+- Probá la ronda UTC con dos usuarios y doble envío. No empaquetes claves de respuestas oficiales en dist. Conservá el consentimiento independiente para ranking global, actividad pública y actividad de grupo.
+- Separá los XP personales, las evidencias del catálogo y los puntos oficiales. No agregues participantes de prueba a las vistas reales. Validá el cambio conjunto de RPC y cliente en un entorno aislado antes de producción.

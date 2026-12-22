@@ -1,6 +1,7 @@
+import { Challenge, Standings } from "./Competition";
 import { lessonExample } from "./interests";
 import { Placement, Report } from "./Placement";
-import { recommended } from "./assessment";
+
 import { advancedNotes, notes } from "./bank";
 import { createRoot } from "react-dom/client";
 import { parseRoute, routePath } from "./routes";
@@ -13,7 +14,6 @@ import {
   ChartNoAxesCombined,
   ChevronRight,
   Lock,
-  Check,
   Crown,
   Users,
   Medal,
@@ -23,14 +23,16 @@ import {
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/space-grotesk/index.css";
 import "./style.css";
-import { lessons, type Unit } from "./content";
+import { Academy } from "./Academy";
+import "./evolution.css";
+import { academy, lessons, type Unit } from "./content";
 import { stats, reviewFor } from "./progress";
 import { Gate, Avatar, ProfileForm, type Account } from "./Account";
 import { useLearning } from "./useLearning";
 import { db, message } from "./cloud";
-import { Groups, Lab, Challenge } from "./Community";
+import { Groups, Lab } from "./Community";
 import { Quiz, modes } from "./Quiz";
-import { Dashboard, Ranking, Skills } from "./Dashboard";
+import { Dashboard, Skills } from "./Dashboard";
 
 const tabs = ["Inicio", "Academia", "Arena", "Developers", "Progreso"];
 function App({ account }: { account?: Account }) {
@@ -46,6 +48,7 @@ function App({ account }: { account?: Account }) {
   );
   const [menu, toggle] = useState(false),
     [notice, say] = useState("");
+  const [revision, bump] = useState(0);
   const player = account?.profile.display_name ?? "Player One";
   function show(next: ReturnType<typeof parseRoute>) {
     toggle(false);
@@ -66,8 +69,14 @@ function App({ account }: { account?: Account }) {
     if (location.pathname !== path) history.pushState(null, "", path);
     show({ page, id });
   }
-  function learn(u: Unit) {
-    go(u.id < 9 ? 1 : 3, u.id);
+  function learn(u: Unit, activity?: string) {
+    go(u.level === "DEV" ? 3 : 1, u.id);
+    if (u.level !== "DEV" && !activity && p.lastUnit !== u.id)
+      save({ ...p, lastUnit: u.id });
+    if (activity) {
+      setMode(activity === "Retomar" ? "" : activity);
+      play(true);
+    }
   }
   const { level, correct, xp, streak } = stats(p);
   const errors = p.history.filter((a) => !a.ok);
@@ -177,7 +186,12 @@ function App({ account }: { account?: Account }) {
             Para acceder a esta sección hace falta configurar Supabase.
           </article>
         ) : placing ? (
-          <Placement p={p} save={save} close={() => go(0)} />
+          <Placement
+            direct={page === 1}
+            p={p}
+            save={save}
+            close={() => go(0)}
+          />
         ) : page === 5 && account ? (
           <section className="panel narrow">
             <ProfileForm
@@ -200,17 +214,32 @@ function App({ account }: { account?: Account }) {
             mode={mode}
             save={save}
             unit={unit ?? lessons[0]}
-            exit={() => go(page)}
+            exit={() => {
+              if (unit) {
+                play(false);
+                setMode("");
+                window.scrollTo(0, 0);
+              } else go(page);
+            }}
           />
         ) : unit ? (
           <section className="panel narrow stack">
-            <button className="flex gap-2" onClick={() => go(page)}>
+            <button
+              className="flex gap-2"
+              onClick={() => {
+                go(page);
+                if (page === 1)
+                  history.replaceState(
+                    null,
+                    "",
+                    location.pathname + "#" + unit.level,
+                  );
+              }}
+            >
               <ArrowLeft />
               Volver
             </button>
-            <div className="eyebrow">
-              {unit.level} · LECCIÓN {(unit.id % 9) + 1}
-            </div>
+            <div className="eyebrow">{unit.level} · Discover</div>
             <h1>{unit.title}</h1>
             <p>{unit.rule}</p>
             {notes[unit.id] && (
@@ -236,27 +265,47 @@ function App({ account }: { account?: Account }) {
               </div>
             ))}
             <p>
-              {unit.id < 9
+              {unit.level !== "DEV"
                 ? "Práctica completa · 7 de 10 aciertos para acreditar."
                 : "Completá 7 ejercicios. Con 5 aciertos aprobás la unidad."}
             </p>
             <button className="primary" onClick={() => play(true)}>
-              Empezar práctica <ChevronRight />
+              {p.resume?.id === unit.id
+                ? "Continuar práctica"
+                : "Empezar práctica"}{" "}
+              <ChevronRight />
             </button>
+            {unit.level !== "DEV" && (
+              <>
+                <button
+                  className="link"
+                  onClick={() => {
+                    setMode("Examen");
+                    play(true);
+                  }}
+                >
+                  Challenge · Rendir examen (4 de 5)
+                </button>
+                <p>
+                  Master · Volvé desde Progreso para repasar errores y
+                  consolidar lo aprendido.
+                </p>
+              </>
+            )}
           </section>
         ) : page === 0 ? (
           <Dashboard
             player={player}
             p={p}
             start={(i) => {
-              learn(lessons[i]);
+              learn(lessons[i], p.resume?.id === i ? "Retomar" : undefined);
             }}
             profile={() => go(4)}
           />
         ) : page === 2 ? (
           <>
-            <h1>Arena {!account && <small>Demo</small>}</h1>
-            {account && <Challenge />}
+            <h1>Arena {!account && <small>Local</small>}</h1>
+            {account && <Challenge changed={() => bump((v) => v + 1)} />}
             <p>
               Entrenamiento individual · Competí contra tu récord. Estos modos
               solo suman XP de aprendizaje.
@@ -299,7 +348,7 @@ function App({ account }: { account?: Account }) {
                   </p>
                 </article>
               </section>
-              <Ranking />
+              <Standings revision={revision} />
             </div>
           </>
         ) : page === 4 ? (
@@ -311,8 +360,9 @@ function App({ account }: { account?: Account }) {
               Cambiar punto de partida
             </button>
             <p>
-              Academia · {p.done.filter((id) => id < 9).length}/9 unidades
-              acreditadas · Rango competitivo pendiente
+              Academia · {academy.filter((u) => p.done.includes(u.id)).length}/
+              {academy.length} unidades acreditadas · Rango competitivo
+              pendiente
             </p>
             {account && <p>Objetivo · {account.profile.goal}</p>}
             <Report p={p} />
@@ -373,67 +423,39 @@ function App({ account }: { account?: Account }) {
                 ))}
             </article>
           </>
+        ) : page === 1 ? (
+          <Academy
+            p={p}
+            goal={account?.profile.goal ?? ""}
+            open={learn}
+            diagnose={() => placement(true)}
+          />
         ) : (
           <>
-            <h1>{page === 1 ? "Academia" : "English for Developers"}</h1>
-            <p>
-              {page === 1
-                ? "Explorá cualquier tema. El examen acredita con 4 de 5 aciertos y no suma XP."
-                : "Elegí una situación y practicá inglés técnico."}
-            </p>
+            <h1>English for Developers</h1>
+            <p>Elegí una situación y practicá inglés técnico.</p>
             <div className="grid md:grid-cols-2 gap-4 mt-7">
               {lessons
-                .filter((u) => u.id < 9 === (page === 1))
-                .map((u) => {
-                  const done = p.done.includes(u.id);
-                  const active = p.history.some(
-                    (a) => a.id === u.id && a.source !== "diagnostic",
-                  );
-                  return (
-                    <div className="panel stack" key={u.id}>
-                      <button className="row" onClick={() => learn(u)}>
-                        <div>
-                          <div className="eyebrow mb-2">
-                            {u.level} · {(u.id % 9) + 1}
-                          </div>
-                          <h2>{u.title}</h2>
-                        </div>
-                        {done ? <Check color="cyan" /> : <ChevronRight />}
-                      </button>
-                      <div className="row flex-wrap">
-                        <span>
-                          {done
-                            ? "Acreditada"
-                            : active
-                              ? "En progreso"
-                              : "Pendiente"}
-                        </span>
-                        {u.id === recommended(p) && <small>Recomendada</small>}
-                      </div>
-                      <div className="row flex-wrap">
-                        <button className="primary" onClick={() => learn(u)}>
-                          {done ? "Repasar" : "Estudiar"}
-                        </button>
-                        {page === 1 && (
-                          <button
-                            onClick={() => {
-                              learn(u);
-                              setMode("Examen");
-                              play(true);
-                            }}
-                          >
-                            Rendir examen
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+                .filter((u) => u.level === "DEV")
+                .map((u) => (
+                  <button
+                    className="panel stack"
+                    key={u.id}
+                    onClick={() => learn(u)}
+                  >
+                    <h2>{u.title}</h2>
+                    {p.done.includes(u.id)
+                      ? "Repasar"
+                      : p.history.some((a) => a.id === u.id)
+                        ? "Continuar"
+                        : "Estudiar"}
+                  </button>
+                ))}
             </div>
           </>
         )}
       </main>
-      <footer>English Arena v0.3.0</footer>
+      <footer>English Arena v0.4.0</footer>
     </>
   );
 }

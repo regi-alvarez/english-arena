@@ -1,3 +1,4 @@
+import { applications, integrator } from "./course";
 import { interestCards } from "./interests";
 import { extraPractice } from "./assessment";
 import { item } from "./bank";
@@ -16,11 +17,32 @@ type Props = {
   exit: () => void;
 };
 export function Quiz({ unit, mode, p, save, exit }: Props) {
-  const exam = mode === "Examen";
+  const final = mode === "Integrador",
+    exam = mode === "Examen" || final;
+  const resume = !mode && p.resume?.id === unit.id ? p.resume : undefined;
   const [from] = useState(p.history.length);
+  const [recordBefore] = useState(
+    p.records[final ? "Integrador " + unit.level : mode] ?? 0,
+  );
   const timed = mode === modes[2],
     survival = mode === modes[1];
   const [deck] = useState(() => {
+    if (resume) return resume.deck;
+    if (final) return integrator(unit.level);
+    if (exam && unit.id >= 16) {
+      const base = questions(unit);
+      return shuffle([
+        base[6],
+        base[5],
+        ...shuffle([
+          base[1],
+          base[2],
+          base[3],
+          base[4],
+          ...applications(unit),
+        ]).slice(0, 3),
+      ]);
+    }
     if (exam)
       return shuffle([0, 1, 2, 3, 4, 5])
         .slice(0, 5)
@@ -38,13 +60,14 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
       return [
         items[0],
         ...practice,
-        items[6],
-        ...(unit.id < 9 ? extraPractice(unit.id, p) : []),
+        ...(unit.id < 9
+          ? [items[6], ...extraPractice(unit.id, p)]
+          : [...shuffle(applications(unit)), items[6]]),
       ];
     }
     const pool = lessons.filter(
       (u) =>
-        u.id === 0 ||
+        u.id === (p.lastUnit ?? p.selected ?? p.start ?? 0) ||
         p.done.includes(u.id) ||
         p.history.some((a) => a.id === u.id),
     );
@@ -82,15 +105,30 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
     return custom.length ? shuffle([...custom, ...base]) : base;
   });
   const [deadline] = useState(() => Date.now() + 60000);
-  const [index, next] = useState(0),
-    [score, setScore] = useState(0),
+  const [index, next] = useState(resume?.index ?? 0),
+    [score, setScore] = useState(resume?.score ?? 0),
     [ended, end] = useState(false),
     [seconds, tick] = useState(60),
     [checked, check] = useState(false);
   const q: Question = deck[index];
   const required = Math.ceil(deck.length * 0.7);
   function complete(points: number) {
-    save(finish(p, unit.id, exam ? "" : mode, points, deck.length));
+    const result = finish(
+      p,
+      unit.id,
+      final ? "Integrador " + unit.level : exam ? "" : mode,
+      points,
+      deck.length,
+    );
+    const key = exam ? "accredited" : "completed";
+    save({
+      ...result,
+      ...(!mode && points >= required ? { lastUnit: undefined } : {}),
+      ...(!mode && p.resume?.id === unit.id ? { resume: undefined } : {}),
+      ...(!final && (!mode || exam) && points >= required
+        ? { [key]: [...new Set([...(p[key] ?? []), unit.id])] }
+        : {}),
+    });
     end(true);
   }
   useEffect(() => {
@@ -116,22 +154,31 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
         </button>
       </div>
       {ended ? (
-        <div className="stack">
+        <div className="stack celebrate" role="status">
+          {mode && mode !== "Examen" && score > recordBefore && (
+            <div className="eyebrow">¡Nuevo récord personal!</div>
+          )}
           <h2>
-            {mode && !exam
-              ? "Fin del desafío"
-              : score >= required
-                ? "¡Unidad acreditada!"
-                : "Seguí practicando"}
+            {final
+              ? "Integrador · " + unit.level
+              : mode && !exam
+                ? "Fin del desafío"
+                : score >= required
+                  ? exam
+                    ? "¡Unidad acreditada!"
+                    : "¡Unidad completada!"
+                  : "Seguí practicando"}
           </h2>
           <p>
             {score} aciertos de {index + Number(checked)} intentos ·{" "}
             {sessionXP(p, from)} XP en esta sesión
           </p>
           <p>
-            {mode && !exam
-              ? "Récord personal · " + p.records[mode]
-              : `Acreditación con ${required} de ${deck.length} aciertos.`}
+            {final
+              ? "Récord · " + p.records["Integrador " + unit.level] + "/8"
+              : mode && !exam
+                ? "Récord personal · " + p.records[mode]
+                : `Acreditación con ${required} de ${deck.length} aciertos.`}
           </p>
           <button className="primary" onClick={exit}>
             Volver
@@ -143,12 +190,16 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
             {mode && !exam
               ? "Puntos · " + score
               : exam
-                ? "Acreditación"
+                ? final
+                  ? "Integrador"
+                  : "Acreditación"
                 : index === 0
                   ? "Práctica guiada"
                   : index === deck.length - 1
-                    ? "Evaluación"
-                    : "Práctica"}{" "}
+                    ? "Challenge"
+                    : index >= 6
+                      ? "Apply"
+                      : "Practice"}{" "}
             {survival ? (
               <span className="flex gap-2">
                 <Heart />
@@ -173,6 +224,7 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
                   ...p.history,
                   {
                     id: q.id,
+                    exerciseId: [q.id, q.kind, q.prompt, q.answer].join("|"),
                     response,
                     source: exam ? "exam" : mode ? "arena" : "practice",
                     why: q.why,
@@ -196,6 +248,11 @@ export function Quiz({ unit, mode, p, save, exit }: Props) {
               onClick={() => {
                 if (stop) complete(score);
                 else {
+                  if (!mode && unit.level !== "DEV")
+                    save({
+                      ...p,
+                      resume: { id: unit.id, deck, index: index + 1, score },
+                    });
                   next(index + 1);
                   check(false);
                 }
@@ -238,7 +295,10 @@ export function Exercise({
           .join(match ? " | " : q.kind === "letters" ? "" : " ")
       : value;
   function submit(s: string) {
-    const ok = normalize(s) === normalize(solution);
+    const ok =
+      q.kind === "write"
+        ? normalize(s) === normalize(solution)
+        : s === solution;
     if (result !== undefined) return;
     show(ok);
     onAnswer(ok, q.audio && fallback ? "Lectura" : q.skill, s);
@@ -246,6 +306,12 @@ export function Exercise({
   return (
     <div className="stack">
       <h2>{q.prompt}</h2>
+      {write && (
+        <p className="caption">
+          Usá el modelo de la unidad. Se comprueban respuestas concretas y
+          variantes conocidas.
+        </p>
+      )}
       {guided && <p>Pista · {u.rule}</p>}
       {q.audio &&
         (fallback ? (

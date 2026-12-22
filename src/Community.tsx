@@ -1,5 +1,6 @@
+import { Standings } from "./Competition";
 import { useEffect, useState } from "react";
-import { Trophy, Users, Lightbulb, ThumbsUp, RefreshCw } from "lucide-react";
+import { Users, Lightbulb, ThumbsUp, RefreshCw } from "lucide-react";
 import { db, message, rpc, type Profile } from "./cloud";
 type Props = { profile: Profile };
 const roles = {
@@ -32,14 +33,6 @@ type Post = Comment & {
   comments: Comment[];
 };
 type Feed = { moderator: boolean; posts: Post[] };
-type Task = {
-  prompt: string;
-  day: string;
-  points: number | null;
-  total: number;
-  solution: number | null;
-};
-
 function useFeed<T>(name: string) {
   const [data, store] = useState<T>(),
     [busy, set] = useState(true),
@@ -164,6 +157,7 @@ export function Groups({ profile }: Props) {
             <small>{roles[g.role]}</small>
           </div>
           <p>{g.description}</p>
+          <Standings team={g.id} />
           {g.invite && (
             <details>
               <summary>Invitar al grupo</summary>
@@ -264,8 +258,8 @@ export function Lab({ profile }: Props) {
       <details>
         <summary>Novedades de English Arena</summary>
         <p>
-          v0.3.0 · Cuentas sincronizadas, grupos privados, desafío diario y
-          Community Lab.
+          v0.4.0 · Academia hasta B2, nuevos desafíos diarios y rankings reales.
+          Activá tu participación global desde Configuración de cuenta.
         </p>
         <p>v0.2.0 · Diagnóstico y Academia flexible.</p>
         <p>v0.1.0 · Primeras unidades y Arena.</p>
@@ -395,65 +389,5 @@ export function Lab({ profile }: Props) {
         </article>
       ))}
     </section>
-  );
-}
-export function Challenge() {
-  const { data, busy, run, status } = useFeed<Task>("daily_challenge");
-  return (
-    <article className="stack my-5">
-      <h3>
-        <Trophy />
-        Desafío diario
-      </h3>
-      {status}
-      {data && (
-        <>
-          <p>XP competitivo · {data.total} · Un intento por día (UTC)</p>
-          <b>{data.prompt}</b>
-          {data.points === null ? (
-            <form
-              className="row flex-wrap"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const submission = Number(
-                  new FormData(e.currentTarget).get("answer"),
-                );
-                run(() =>
-                  rpc("daily_challenge", {
-                    submission,
-                    challenge_day: data.day,
-                  }),
-                );
-              }}
-            >
-              <input
-                className="option"
-                aria-label="Cantidad"
-                name="answer"
-                type="number"
-                min={0}
-                max={9999}
-                required
-                placeholder="Ingresá la cantidad"
-              />
-              <button className="primary" disabled={busy}>
-                Enviar respuesta
-              </button>
-            </form>
-          ) : (
-            <div role="status">
-              {data.points
-                ? "¡Correcto! +10 XP competitivos"
-                : "Respuesta correcta · " + data.solution}
-              <p>
-                Passed indica las compilaciones exitosas. All others failed
-                significa que fallaron todas las demás. Restá las exitosas del
-                total.
-              </p>
-            </div>
-          )}
-        </>
-      )}
-    </article>
   );
 }

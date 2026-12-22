@@ -11,8 +11,8 @@ const a = {
   prompt: "Hello",
   answer: "Hola",
 };
-test("16 unidades con soluciones disponibles y siete actividades", () => {
-  assert.equal(lessons.length, 16);
+test("47 unidades con soluciones disponibles y siete actividades", () => {
+  assert.equal(lessons.length, 47);
   for (const unit of lessons) {
     const deck = questions(unit);
     assert.equal(deck.length, 7);

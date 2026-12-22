@@ -1,0 +1,211 @@
+.daily,
+.world,
+.journey details,
+.standings {
+  border: 1px solid #3b3f60;
+  border-radius: 26px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.daily {
+  background:
+    radial-gradient(ellipse at 90% 0, #51379266, transparent 66%),
+    linear-gradient(130deg, #1b223f, #121527);
+  padding: clamp(18px, 3vw, 34px);
+  gap: 16px;
+  box-shadow: 0 15px 42px #0002;
+}
+.daily form {
+  max-width: 640px;
+  gap: 12px;
+  align-items: stretch;
+}
+.daily input {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin-top: 8px;
+  background: #0a0f21;
+  border: 1px solid #676994;
+  border-radius: 16px;
+  font-size: 16px;
+}
+.daily .eyebrow {
+  line-height: 1.65;
+}
+.daily small {
+  white-space: normal;
+  line-height: 1.5;
+  margin: 0;
+}
+.daily .option {
+  line-height: 1.6;
+}
+.worlds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  gap: 20px;
+}
+.world {
+  justify-content: space-between;
+  transition:
+    transform 0.24s,
+    border-color 0.24s;
+}
+.world:hover {
+  transform: translateY(-3px);
+  border-color: #939af4;
+}
+.world button.stack {
+  width: 100%;
+  text-align: left;
+  align-items: stretch;
+}
+.world strong {
+  font: 700 44px "Space Grotesk Variable";
+}
+.world .row,
+.world .bar {
+  width: 100%;
+}
+.journey summary {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.stepUnit,
+.lessonLink {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  text-align: left;
+}
+.stepUnit {
+  padding: 18px 0;
+  border-top: 1px solid #30334b;
+  margin-top: 12px;
+}
+.lessonLink {
+  justify-content: start;
+  font-weight: 600;
+  flex: 1;
+  flex-wrap: nowrap;
+  min-width: min(100%, 240px);
+}
+.lessonLink span:first-child {
+  background: #222943;
+  padding: 12px;
+  border-radius: 18px;
+  font-weight: bold;
+}
+.lessonLink p {
+  font-size: 14px;
+  margin-top: 6px;
+}
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.filters select {
+  background: #0b1023;
+  color: white;
+  border: 1px solid #424966;
+  border-radius: 12px;
+  padding: 10px 5px;
+  min-width: 0;
+  font-size: 14px;
+}
+.standings {
+  align-self: start;
+  gap: 14px;
+}
+.ladder {
+  max-height: 390px;
+  overflow: auto;
+}
+.rank {
+  gap: 8px;
+  padding: 10px 4px;
+  display: grid;
+  grid-template-columns: auto 32px 1fr auto;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.rank strong {
+  margin: 0;
+}
+.rank b {
+  width: auto;
+}
+.rank:nth-child(1) {
+  background: linear-gradient(100deg, #ffc85930, transparent);
+  min-height: 74px;
+}
+.rank:nth-child(1) strong {
+  color: #ffcf61;
+  font-size: 20px;
+}
+.rank:nth-child(2) {
+  background: linear-gradient(100deg, #cad9ff24, transparent);
+}
+.rank:nth-child(3) {
+  background: linear-gradient(100deg, #fa986625, transparent);
+}
+.rank.mine {
+  box-shadow: inset 0 0 0 1px #8c89f7;
+}
+.rank p {
+  font-size: 12px;
+}
+.celebrate {
+  animation: shine 0.85s ease-out;
+}
+@keyframes shine {
+  from {
+    box-shadow: 0 0 40px #5beede54;
+    transform: translateY(4px);
+  }
+}
+@media (max-width: 600px) {
+  .journey .panel,
+  .standings,
+  .world {
+    padding: 17px;
+  }
+  .stepUnit {
+    gap: 5px;
+  }
+  .daily .primary {
+    width: 100%;
+  }
+  .journey h1 {
+    font-size: 30px;
+  }
+  .journey .link {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world:hover {
+    transform: none;
+  }
+  .celebrate {
+    animation: none;
+  }
+}
+.journey .bar {
+  flex: none;
+  width: 100%;
+}
+.standings h3 {
+  flex-wrap: wrap;
+}
+.standings .row > button {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}

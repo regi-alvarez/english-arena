@@ -1,3 +1,4 @@
+import { academy } from "./content.ts";
 import { item } from "./bank.ts";
 import { shuffle } from "./engine.ts";
 import type { Progress, Attempt } from "./progress.ts";
@@ -38,6 +39,14 @@ export function diagnose(p: Progress, answers: Attempt[]): Progress {
   return {
     ...p,
     done,
+    accredited: [
+      ...new Set([
+        ...(p.accredited ?? []),
+        ...routeOrder.filter((id) => score(id) === 3),
+      ]),
+    ],
+    lastUnit: undefined,
+    resume: undefined,
     start,
     selected: undefined,
     history: [...p.history, ...answers],
@@ -46,11 +55,12 @@ export function diagnose(p: Progress, answers: Attempt[]): Progress {
 }
 export function recommended(p: Progress) {
   if (p.selected !== undefined) return p.selected;
-  const start = p.start ?? 0;
+  const order = academy.map((u) => u.id);
+  const start = Math.max(0, order.indexOf(p.start ?? 0));
   return (
-    [...routeOrder.slice(start), ...routeOrder.slice(0, start)].find(
+    [...order.slice(start), ...order.slice(0, start)].find(
       (id) => !p.done.includes(id),
-    ) ?? start
+    ) ?? order[start]
   );
 }
 export function evidence(history: Attempt[], skill: string) {
